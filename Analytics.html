@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes">
+<title>ICU Nexus | Clinical Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="ICUStorage.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(145deg,#eef2fa,#e2eaf2);font-family:Inter,sans-serif;color:#183447}
+.wrap{max-width:1250px;margin:auto}.head{background:linear-gradient(135deg,#0a2e42,#176987);color:#fff;border-radius:22px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 12px 25px #0a2e4220}
+.head h1{font-size:1.35rem;margin:0 0 5px}.head p{margin:0;color:#d8eaf2;font-size:.82rem}.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;padding:10px 13px;border-radius:12px}
+.patient{background:#fff;border-radius:16px;padding:15px 18px;margin:16px 0;box-shadow:0 8px 20px #163b5210;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.controls,.panel,.metric{background:#fff;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 8px 22px #163b520c}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.field label{display:block;font-size:.72rem;font-weight:700;color:#547080;margin-bottom:6px}.field select{width:100%;padding:11px;border:1px solid #d4e0e8;border-radius:11px;background:#fff;color:#183447}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{margin:0;border:1px solid #edf1f5}.metric .name{font-size:.74rem;color:#668090;font-weight:700}.metric .value{font-size:1.55rem;font-weight:800;margin:7px 0}.metric .change{font-size:.76rem;font-weight:700}.up{color:#c2410c}.down{color:#0f766e}.stable{color:#64748b}.alert{background:#fff7ed;border-left:4px solid #ea580c;padding:12px;border-radius:10px;margin:8px 0;font-size:.82rem}.good{background:#ecfdf5;border-left-color:#059669}.muted{color:#6c8290;font-size:.78rem;line-height:1.5}
+.panel h2{font-size:1rem;margin:0 0 12px}.chart{width:100%;overflow:hidden}.chart svg{width:100%;height:auto;display:block}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e8eef2}th{color:#587184;background:#f7fafc}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#eef5f8;font-size:.68rem;font-weight:700}.empty{padding:25px;text-align:center;color:#718596}.timeline{border-left:3px solid #c9dce5;margin:8px 0 8px 8px;padding-left:16px}.event{position:relative;padding:0 0 16px 8px}.event:before{content:"";position:absolute;left:-24px;top:3px;width:11px;height:11px;border-radius:50%;background:#167a91;border:3px solid #e3f0f4}.event strong{font-size:.82rem}.event p{margin:4px 0;color:#607887;font-size:.75rem;line-height:1.5}.news-score{font-size:1.8rem;font-weight:800}.news-components{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:12px}.news-component{background:#f5f9fb;padding:10px;border-radius:10px;font-size:.72rem}.news-component b{display:block;font-size:1.05rem;margin-top:4px}.footer{text-align:center;color:#6b8290;font-size:.7rem;margin:20px 0}
+.organ-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.organ-tile{border:1px solid #dce7ed;border-radius:14px;padding:13px;background:#fbfdfe;min-width:0}
+.organ-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.78rem;font-weight:800}
+.organ-score{font-size:1.65rem;font-weight:800;line-height:1.2;margin:9px 0 4px}
+.organ-state{font-size:.7rem;color:#526b79}.organ-change{font-size:.72rem;font-weight:700;margin-top:8px}
+.organ-legend{display:flex;flex-wrap:wrap;gap:8px 16px;color:#627987;font-size:.68rem;margin-top:12px}
+.sofa-total-chart{overflow-x:auto;border:1px solid #e0e9ee;border-radius:12px;padding:10px;background:#fbfdfe;min-height:90px}
+.sofa-total-chart svg{display:block;width:100%;min-width:320px;height:auto}
+@media(max-width:700px){.organ-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.organ-grid{grid-template-columns:1fr}}
+
+.alert-list{display:grid;gap:9px;margin-top:12px}.clinical-alert{border:1px solid #e3b2ae;background:#fff4f2;border-left:5px solid #c84b43;border-radius:11px;padding:12px;font-size:.78rem;color:#55312e}
+.clinical-alert.warning{border-color:#e7ca80;border-left-color:#c58a18;background:#fff9e9;color:#5b4a24}
+.clinical-alert.info{border-color:#b8d5e2;border-left-color:#3c829f;background:#f1f8fb;color:#315261}
+.clinical-alert b{display:block;margin-bottom:4px}.alert-meta{font-size:.68rem;opacity:.82;margin-top:5px}
+</style></head>
+<body><div class="wrap">
+<header class="head"><div><h1><i class="fas fa-chart-line"></i> Clinical Analytics</h1><p>Patient trajectory · Laboratory trends · ICU follow-up comparison</p></div><a class="back" href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></header>
+<div class="patient" id="patientInfo">Loading patient...</div>
+<section class="controls">
+ <div class="field"><label>SHIFT VIEW</label><select id="shiftFilter"><option value="ALL">All shifts (A+B+C)</option><option value="A">Morning A</option><option value="B">Evening B</option><option value="C">Night C</option></select></div>
+
+</section>
+<div id="statusCards" class="grid"></div>
+<section class="panel" id="clinicalAlertsPanel"><h2><i class="fas fa-triangle-exclamation"></i> Clinical Alerts — SOFA Deterioration</h2>
+<p class="muted">Rule-based alerts from saved SOFA assessments. Alerts explain the observed change and source values; they do not replace bedside assessment or local escalation protocols.</p>
+<div id="clinicalAlerts"><div class="empty">No alert assessment available.</div></div>
+</section>
+<section class="panel" id="organDashboard"><h2><i class="fas fa-diagram-project"></i> Organ Dysfunction Dashboard</h2>
+<p class="muted">Six-organ overview from saved SOFA assessments. Each organ is compared with its previous available assessment in the selected shift view.</p>
+<div id="organTiles" class="organ-grid"><div class="empty">Loading organ assessments…</div></div>
+<div class="organ-legend"><span>0: No dysfunction</span><span>1–2: Mild–moderate</span><span>3: Severe</span><span>4: Critical</span></div>
+<h3 style="font-size:.9rem;margin:18px 0 8px">SOFA Total — Day & Shift Trend</h3>
+<div id="sofaTotalChart" class="sofa-total-chart"><div class="empty">No saved SOFA assessments yet.</div></div>
+<p class="muted" style="font-size:.72rem">Only complete six-domain totals (0–24) are plotted. A higher score indicates greater organ dysfunction; interpret alongside the clinical picture.</p>
+</section>
+<section class="panel"><h2><i class="fas fa-heart-pulse"></i> SOFA Trend — Organ Dysfunction Monitoring</h2>
+<p class="muted">Calculate a SOFA assessment from the worst documented values for the same 24-hour assessment window. Missing components remain unscored; they are never assumed normal.</p>
+<div class="controls" style="padding:0;box-shadow:none">
+ <div class="field"><label>PaO₂ / FiO₂ RATIO</label><input id="sofa_pf" type="number" min="0" step="1" placeholder="e.g. 250"></div>
+ <div class="field"><label>RESPIRATORY SUPPORT</label><select id="sofa_resp"><option value="0">No respiratory support</option><option value="1">Respiratory support / ventilation</option></select></div>
+ <div class="field"><label>PLATELETS (×10³/µL)</label><input id="sofa_platelets" type="number" min="0" step="1" placeholder="Required"></div>
+ <div class="field"><label>BILIRUBIN (mg/dL)</label><input id="sofa_bili" type="number" min="0" step="0.1" placeholder="Required"></div>
+ <div class="field"><label>MAP (mmHg)</label><input id="sofa_map" type="number" min="0" step="1" placeholder="From latest record"></div>
+ <div class="field"><label>DOPAMINE (µg/kg/min)</label><input id="sofa_dopa" type="number" min="0" step="0.1" value="0"></div>
+ <div class="field"><label>EPINEPHRINE (µg/kg/min)</label><input id="sofa_epi" type="number" min="0" step="0.01" value="0"></div>
+ <div class="field"><label>NOREPINEPHRINE (µg/kg/min)</label><input id="sofa_norepi" type="number" min="0" step="0.01" value="0"></div>
+ <div class="field"><label>GCS (3–15)</label><input id="sofa_gcs" type="number" min="3" max="15" step="1" placeholder="From latest record"></div>
+ <div class="field"><label>CREATININE (mg/dL)</label><input id="sofa_cr" type="number" min="0" step="0.1" placeholder="Required if no urine output"></div>
+ <div class="field"><label>URINE OUTPUT (mL/day)</label><input id="sofa_uo" type="number" min="0" step="1" placeholder="Optional; 24-hour total"></div>
+ <div class="field"><label>ASSESSMENT WINDOW</label><input id="sofa_window" type="text" placeholder="e.g. 05 Nov 08:00–06 Nov 08:00"></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="sofaCalculate" type="button" style="padding:11px 15px;border:0;border-radius:10px;background:#176987;color:white;font-weight:700">Calculate & Save SOFA</button><button id="sofaLoad" type="button" style="padding:11px 15px;border:1px solid #cbd5df;border-radius:10px;background:white">Load latest values</button></div>
+<div id="sofaResult" style="margin-top:12px"></div>
+<div id="sofaTrend" style="margin-top:14px"></div>
+<p class="muted">SOFA is a severity/organ dysfunction score, not a standalone diagnosis or discharge rule. Cardiovascular scoring requires accurate vasopressor doses and units. Use the worst values within a consistent 24-hour window and verify against the original SOFA protocol and local policy.</p>
+</section>
+<section class="panel"><h2><i class="fas fa-bell"></i> Adult Early Warning — NEWS2</h2>
+<div class="controls" style="padding:0;box-shadow:none;margin:0 0 12px">
+ <div class="field"><label>OXYGEN STATUS (LATEST OBSERVATION)</label><select id="oxygenStatus"><option value="">Not confirmed</option><option value="air">Room air</option><option value="oxygen">Supplemental oxygen</option></select></div>
+ <div class="field"><label>CONSCIOUSNESS (ACVPU)</label><select id="confusionStatus"><option value="">Not assessed</option><option value="alert">Alert / no new confusion</option><option value="confusion">New confusion</option><option value="voice">Responds to voice</option><option value="pain">Responds to pain</option><option value="unresponsive">Unresponsive</option></select></div>
+ <div class="field"><label>SpO₂ SCALE</label><select id="spo2Scale"><option value="1">Scale 1 (usual)</option><option value="2">Scale 2 (documented hypercapnic respiratory failure)</option></select></div>
+</div><div id="news2Panel"></div><p class="muted">NEWS2 is an adult ward early-warning score. It is not a substitute for ICU bedside assessment, and its use/response thresholds must follow local policy. Scale 2 must only be selected when clinically indicated and documented.</p></section>
+<section class="panel"><h2><i class="fas fa-stethoscope"></i> Patient trajectory assessment</h2><div id="trajectoryAssessment"></div></section>
+<section class="panel"><h2><i class="fas fa-timeline"></i> Clinical Timeline — ICU admission to latest record</h2><div id="clinicalTimeline"></div></section>
+<section class="panel"><h2><i class="fas fa-file-medical"></i> Automated Clinical Progress Note</h2><div id="clinicalReport"></div></section>
+<section class="panel"><h2><i class="fas fa-chart-area"></i> Clinical Data Visualization</h2>
+<div class="controls" style="padding:0;box-shadow:none;margin:0 0 12px">
+ <div class="field"><label>CHART TYPE</label><select id="chartType">
+  <option value="line">Line Chart — Trend</option><option value="bar">Bar Chart — Comparison</option>
+  <option value="histogram">Histogram — Distribution</option><option value="pie">Pie Chart — Proportion</option>
+  <option value="doughnut">Doughnut — Proportion</option><option value="area">Area Chart — Trend</option>
+ </select></div>
+ <div class="field"><label>PARAMETER</label><select id="metricSelect"></select></div>
+ <div class="field"><label>TIME WINDOW</label><select id="rangeSelect"><option value="7">Last 7 records</option><option value="14">Last 14 records</option><option value="30">Last 30 records</option><option value="all">All records</option></select></div>
+</div>
+<div id="trendChart" class="chart"></div><div id="trendSummary" class="muted"></div>
+<p class="muted">Clinical guidance: use line/bar/area for time trends. Histogram shows distribution, while pie/doughnut show proportions and should not be interpreted as clinical deterioration trends.</p>
+</section>
+<section class="panel"><h2><i class="fas fa-vials"></i> Laboratory results — previous vs latest</h2><div id="labTable" class="tablewrap"></div></section>
+<section class="panel"><h2><i class="fas fa-heartbeat"></i> ICU follow-up — previous vs latest</h2><div id="vitalTable" class="tablewrap"></div></section>
+<section class="panel"><h2><i class="fas fa-triangle-exclamation"></i> Clinical trend signals</h2><div id="clinicalFlags"></div><p class="muted">Automated signals are screening prompts, not a diagnosis or replacement for bedside assessment. Interpret values using patient context, age, units, treatment and local reference ranges.</p></section>
+<div class="footer">ICU Nexus Analytics · Uses saved patient records only · Missing values are not treated as normal</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SHIFTS=['A','B','C'], SHIFT_NAME={A:'Morning',B:'Evening',C:'Night'};
+const VITALS=[
+ ['Temperature (°C)','vitals.temp'],['MAP (mmHg)','vitals.map'],['Heart rate (/min)','vitals.hr'],['Respiratory rate (/min)','vitals.rr'],['SpO₂ (%)','vitals.spo2'],['GCS','neuro.gcsTotal'],['CVP (mmHg)','vitals.cvp'],['RBS (mg/dL)','vitals.rbs']
+];
+function patients(){try{return JSON.parse(localStorage.getItem('ICU_PATIENTS')||'[]')}catch(e){return []}}
+function currentPatient(){let all=patients(),id=localStorage.getItem('ICU_CURRENT_PATIENT');return all.find(p=>String(p.id)===String(id))||all[0]||null}
+function recordFor(p,day,shift){
+ if(day.shifts && day.shifts[shift]) return day.shifts[shift];
+ if(!day.shifts && shift==='A') return day;
+ return null;
+}
+function allRows(p){
+ let rows=[];
+ (p?.dailyRecords||[]).forEach((day,idx)=>{
+  SHIFTS.forEach(sh=>{
+   const r=recordFor(p,day,sh); if(!r)return;
+   rows.push({date:day.date||r.date||`Day ${idx+1}`,shift:sh,record:r,index:idx});
+  });
+ });
+ return rows;
+}
+function valAt(obj,path){return path.split('.').reduce((v,k)=>v==null?undefined:v[k],obj)}
+function number(v){if(v===null||v===undefined||String(v).trim()==='')return null;let n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null}
+function labEntries(row){const inv=row.record?.investigations||{};return Object.entries(inv).map(([k,v])=>[k,number(v)]).filter(x=>x[1]!==null)}
+function vitalEntries(row){return VITALS.map(([name,path])=>{let v=valAt(row.record,path);if(path==='neuro.gcsTotal' && v==null){let n=row.record?.neuro||{};v=(number(n.gcsE)||0)+(number(n.gcsV)||0)+(number(n.gcsM)||0)}return [name,number(v)]}).filter(x=>x[1]!==null)}
+function fmt(n){return n==null?'—':Number(n.toFixed(2)).toString()}
+function label(r){return `${r.date} · ${r.shift}`}
+function deltaText(a,b){if(a==null||b==null)return 'Insufficient paired data';let d=b-a;return `${d>0?'+':''}${fmt(d)} (${d>0?'increased':d<0?'decreased':'unchanged'})`}
+function directionClass(a,b){if(a==null||b==null||a===b)return 'stable';return b>a?'up':'down'}
+function metricCatalog(rows){
+ let labs=[...new Set(rows.flatMap(labEntries).map(x=>x[0]))].sort();
+ let opts=[...VITALS.map(x=>({label:x[0],key:'vital:'+x[1]})),...labs.map(x=>({label:x,key:'lab:'+x}))];
+ $('metricSelect').innerHTML=opts.map(x=>`<option value="${escapeAttr(x.key)}">${escapeHtml(x.label)}</option>`).join('');
+ if(!opts.length)$('metricSelect').innerHTML='<option>No numeric data</option>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function getMetric(row,key){if(key.startsWith('lab:'))return number(row.record?.investigations?.[key.slice(4)]);return number(valAt(row.record,key.slice(6)))}
+const CHART_PALETTE=['#167a91','#e58b3b','#2e9d78','#8b72b8','#d45d79','#6b8eaf','#b59b38','#4c9c9c'];
+function piePath(cx,cy,r,start,end){
+ const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);
+ const large=end-start>Math.PI?1:0;
+ return `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+}
+function renderChart(rows,key){
+ const data=rows.map(r=>({r,v:getMetric(r,key)})).filter(x=>x.v!==null);
+ const type=$('chartType')?.value||'line';
+ if(data.length<1){$('trendChart').innerHTML='<div class="empty">No numeric values saved for this parameter yet.</div>';$('trendSummary').textContent='';return}
+ const w=760,h=330,left=55,right=20,top=24,bottom=72,vals=data.map(x=>x.v),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.15||Math.max(Math.abs(max)*.08,1),lo=Math.min(0,min-pad),hi=max+pad;
+ const x=i=>left+(data.length===1?(w-left-right)/2:i*(w-left-right)/(data.length-1)),y=v=>top+(hi-v)/(hi-lo)*(h-top-bottom);
+ const axis=`<line x1="${left}" y1="${h-bottom}" x2="${w-right}" y2="${h-bottom}" stroke="#cbd5df"/><line x1="${left}" y1="${top}" x2="${left}" y2="${h-bottom}" stroke="#cbd5df"/>`;
+ const dateLabel=(d,i)=>`<text x="${x(i)}" y="${h-45}" text-anchor="middle" font-size="10" fill="#607d8b">${escapeHtml(String(d.r.date||'').slice(0,10))}</text><text x="${x(i)}" y="${h-29}" text-anchor="middle" font-size="9" fill="#78909c">${d.r.shift||''}</text>`;
+ let svg='',summary='';
+ if(type==='line'||type==='area'){
+  const points=data.map((d,i)=>`${x(i)},${y(d.v)}`).join(' ');
+  const circles=data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.v)}" r="5" fill="${CHART_PALETTE[0]}"><title>${escapeHtml(label(d.r))}: ${fmt(d.v)}</title></circle>`).join('');
+  const labels=data.map((d,i)=>`${dateLabel(d,i)}<text x="${x(i)}" y="${y(d.v)-11}" text-anchor="middle" font-size="10" fill="#173d52">${fmt(d.v)}</text>`).join('');
+  const area=type==='area'?`<polygon points="${left},${h-bottom} ${points} ${x(data.length-1)},${h-bottom}" fill="${CHART_PALETTE[0]}" opacity=".17"/>`:'';
+  svg=`${axis}${area}<polyline points="${points}" fill="none" stroke="${CHART_PALETTE[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${circles}${labels}`;
+ } else if(type==='bar'){
+  const slot=(w-left-right)/data.length,bw=Math.min(42,slot*.62);
+  svg=axis+data.map((d,i)=>{let xx=left+i*slot+(slot-bw)/2,yy=y(d.v),hh=Math.max(1,h-bottom-yy);return `<rect x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="5" fill="${CHART_PALETTE[i%CHART_PALETTE.length]}"><title>${escapeHtml(label(d.r))}: ${fmt(d.v)}</title></rect><text x="${xx+bw/2}" y="${yy-7}" text-anchor="middle" font-size="10" fill="#173d52">${fmt(d.v)}</text>${dateLabel(d,i)}`}).join('');
+ } else if(type==='histogram'){
+  const bins=Math.min(8,Math.max(3,Math.ceil(Math.sqrt(data.length)))),range=max-min||1,step=range/bins,counts=Array(bins).fill(0);
+  data.forEach(d=>{let idx=Math.min(bins-1,Math.floor((d.v-min)/step));counts[idx]++});
+  const maxCount=Math.max(...counts,1),slot=(w-left-right)/bins,bw=slot*.78;
+  svg=axis+counts.map((c,i)=>{let xx=left+i*slot+(slot-bw)/2,hh=c/maxCount*(h-top-bottom-20),yy=h-bottom-hh,from=min+i*step,to=i===bins-1?max:min+(i+1)*step;return `<rect x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="4" fill="${CHART_PALETTE[i%CHART_PALETTE.length]}"><title>${fmt(from)}–${fmt(to)}: ${c} records</title></rect><text x="${xx+bw/2}" y="${yy-6}" text-anchor="middle" font-size="11" fill="#173d52">${c}</text><text x="${xx+bw/2}" y="${h-44}" text-anchor="middle" font-size="9" fill="#607d8b">${fmt(from)}–${fmt(to)}</text>`}).join('');
+  summary=`${bins} value intervals · ${data.length} observations · Minimum ${fmt(min)} · Maximum ${fmt(max)}`;
+ } else if(type==='pie'||type==='doughnut'){
+  const positive=data.map(d=>({...d,v:Math.max(0,d.v)})),total=positive.reduce((a,d)=>a+d.v,0);
+  if(total<=0){$('trendChart').innerHTML='<div class="empty">Pie charts require positive values. Choose another chart type for zero or negative values.</div>';$('trendSummary').textContent='';return}
+  const cx=245,cy=160,r=112,inner=type==='doughnut'?62:0;let angle=-Math.PI/2;
+  const slices=positive.map((d,i)=>{let a=d.v/total*Math.PI*2,next=angle+a,path=positive.length===1?null:piePath(cx,cy,r,angle,next);let title=`<title>${escapeHtml(label(d.r))}: ${fmt(d.v)} (${(d.v/total*100).toFixed(1)}%)</title>`;let el=positive.length===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${CHART_PALETTE[i%CHART_PALETTE.length]}">${title}</circle>`:`<path d="${path}" fill="${CHART_PALETTE[i%CHART_PALETTE.length]}" stroke="#fff" stroke-width="2">${title}</path>`;if(inner)el+=`<circle cx="${cx}" cy="${cy}" r="${inner}" fill="#fff"/>`;angle=next;return el}).join('');
+  const legend=positive.map((d,i)=>`<rect x="420" y="${45+i*27}" width="12" height="12" rx="2" fill="${CHART_PALETTE[i%CHART_PALETTE.length]}"/><text x="440" y="${56+i*27}" font-size="11" fill="#486273">${escapeHtml(label(d.r))}: ${fmt(d.v)} (${(d.v/total*100).toFixed(1)}%)</text>`).join('');
+  svg=`${slices}${legend}${inner?`<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="13" fill="#173d52">Total</text><text x="${cx}" y="${cy+19}" text-anchor="middle" font-size="18" font-weight="700" fill="#173d52">${fmt(total)}</text>`:''}`;
+ }
+ $('trendChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${type} chart for ${escapeHtml(key)}">${svg}</svg>`;
+ const first=data[0],last=data[data.length-1];
+ if(!summary)summary=`${data.length} recorded values · First: ${fmt(first.v)} (${label(first.r)}) · Latest: ${fmt(last.v)} (${label(last.r)}) · ${deltaText(first.v,last.v)}`;
+ $('trendSummary').textContent=summary;
+}
+function compareTable(rows,kind){
+ const get=kind==='lab'?labEntries:vitalEntries, map=new Map();
+ rows.forEach(r=>get(r).forEach(([k,v])=>{if(!map.has(k))map.set(k,[]);map.get(k).push({v,r})}));
+ if(!map.size)return '<div class="empty">No numeric results recorded.</div>';
+ return `<table><thead><tr><th>Parameter</th><th>Previous</th><th>Latest</th><th>Change</th><th>Trend</th></tr></thead><tbody>${[...map.entries()].map(([k,a])=>{let prev=a.length>1?a[a.length-2]:null,last=a[a.length-1],d=prev?last.v-prev.v:null;return `<tr><td><b>${escapeHtml(k)}</b></td><td>${prev?fmt(prev.v):'—'}<br><small>${prev?escapeHtml(label(prev.r)):''}</small></td><td><b>${fmt(last.v)}</b><br><small>${escapeHtml(label(last.r))}</small></td><td>${prev?`${d>0?'+':''}${fmt(d)}`:'—'}</td><td><span class="pill">${prev?(d>0?'↑ Rising':d<0?'↓ Falling':'→ Stable'):'One value'}</span></td></tr>`}).join('')}</tbody></table>`;
+}
+function makeFlags(rows){
+ const latest=rows.slice().reverse().find(r=>r.record),prev=rows.slice().reverse().find(r=>r.record && r!==latest);
+ if(!latest)return '<div class="empty">No ICU follow-up records available.</div>';
+ const r=latest.record,v=r.vitals||{},n=r.neuro||{},inv=r.investigations||{},flags=[];
+ const add=(condition,msg)=>{if(condition)flags.push(msg)};
+ add(number(inv['Sodium (mEq/L)']??inv['Sodium'])>145,'Sodium is above 145 mEq/L (hypernatremia range). Review trend, volume status and correction plan.');
+ add(number(inv['Potassium (mEq/L)']??inv['Potassium'])>5.5,'Potassium is above 5.5 mEq/L. Confirm result, assess ECG and clinical context.');
+ add(number(v.map)!=null && number(v.map)<65,'MAP is below 65 mmHg. Assess perfusion and hemodynamic status.');
+ add(number(v.spo2)!=null && number(v.spo2)<90,'SpO₂ is below 90%. Assess oxygenation, signal quality and respiratory support.');
+ add(number(v.hr)>130,'Heart rate is above 130/min.');
+ add(number(v.rr)>30,'Respiratory rate is above 30/min.');
+ add(number(v.temp)>=38.5 || (number(v.temp)!=null && number(v.temp)<36),'Temperature is outside common adult alert thresholds (≥38.5°C or <36°C).');
+ const gcs=number(n.gcsTotal)??((number(n.gcsE)||0)+(number(n.gcsV)||0)+(number(n.gcsM)||0));
+ const pg=prev?.record?.neuro;const oldg=number(pg?.gcsTotal)??(pg?((number(pg.gcsE)||0)+(number(pg.gcsV)||0)+(number(pg.gcsM)||0)):null);
+ add(oldg!=null && gcs>0 && gcs<oldg,'GCS is lower than the previous recorded shift. Reassess neurologic status and confounders.');
+ const oldCr=prev?number(prev.record?.investigations?.['Creatinine (mg/dL)']):null,cr=number(inv['Creatinine (mg/dL)']);
+ add(oldCr!=null&&cr!=null&&cr-oldCr>=0.3,`Creatinine increased by ${fmt(cr-oldCr)} mg/dL since the previous recorded shift; assess renal function and urine output.`);
+ if(!flags.length)return '<div class="alert good"><b>No configured threshold flags</b><br>This does not establish clinical stability. Review the complete trend and bedside findings.</div>';
+ return flags.map(x=>`<div class="alert">${escapeHtml(x)}</div>`).join('');
+}
+function sofaComponentScores(x){
+ const b=(v,r)=>{for(const [test,score] of r)if(test(v))return score;return 0};
+ const out={};
+ out.respiratory=x.pf==null?null:b(x.pf,[[v=>v<100&&x.support===1,4],[v=>v<200&&x.support===1,3],[v=>v<300,2],[v=>v<400,1],[v=>true,0]]);
+ out.coagulation=x.platelets==null?null:b(x.platelets,[[v=>v<20,4],[v=>v<50,3],[v=>v<100,2],[v=>v<150,1],[v=>true,0]]);
+ out.liver=x.bili==null?null:b(x.bili,[[v=>v>=12,4],[v=>v>=6,3],[v=>v>=2,2],[v=>v>=1.2,1],[v=>true,0]]);
+ out.cardiovascular=(x.map==null&&x.dopa===0&&x.epi===0&&x.norepi===0)?null:
+  (x.epi>0.1||x.norepi>0.1?4:x.epi>0||x.norepi>0?3:x.dopa>15?4:x.dopa>5?3:x.dopa>0?2:x.map<70?1:0);
+ out.cns=x.gcs==null?null:b(x.gcs,[[v=>v<6,4],[v=>v<10,3],[v=>v<13,2],[v=>v<15,1],[v=>true,0]]);
+ let renalCr=x.cr==null?null:b(x.cr,[[v=>v>=5,4],[v=>v>=3.5,3],[v=>v>=2,2],[v=>v>=1.2,1],[v=>true,0]]);
+ let renalUo=x.uo==null?null:(x.uo<200?4:x.uo<500?3:0);
+ out.renal=renalCr==null?renalUo:renalUo==null?renalCr:Math.max(renalCr,renalUo);
+ return out;
+}
+function sofaReadInputs(){
+ const get=id=>number($(id).value);
+ return {pf:get('sofa_pf'),support:Number($('sofa_resp').value),platelets:get('sofa_platelets'),bili:get('sofa_bili'),map:get('sofa_map'),dopa:get('sofa_dopa')??0,epi:get('sofa_epi')??0,norepi:get('sofa_norepi')??0,gcs:get('sofa_gcs'),cr:get('sofa_cr'),uo:get('sofa_uo'),window:$('sofa_window').value.trim()};
+}
+function sofaLoadLatest(){
+ const p=currentPatient(),rows=allRows(p),r=rows[rows.length-1]?.record||{},v=r.vitals||{},n=r.neuro||{},inv=r.investigations||{};
+ const set=(id,val)=>{if(val!==undefined&&val!==null&&val!=='')$(id).value=val};
+ set('sofa_map',v.map);set('sofa_gcs',n.gcsTotal??((number(n.gcsE)||0)+(number(n.gcsV)||0)+(number(n.gcsM)||0)));
+ set('sofa_platelets',inv['Platelets (×10³/µL)']??inv['Platelets']??inv['PLT']);
+ set('sofa_bili',inv['Bilirubin (mg/dL)']??inv['Total Bilirubin']??inv['Bilirubin']);
+ set('sofa_cr',inv['Creatinine (mg/dL)']);
+ if(r.sofaSnapshot){const x=r.sofaSnapshot;Object.entries({sofa_pf:x.pf,sofa_resp:x.support,sofa_dopa:x.dopa,sofa_epi:x.epi,sofa_norepi:x.norepi,sofa_uo:x.uo,sofa_window:x.window}).forEach(([k,val])=>set(k,val));}
+}
+
+
+function renderClinicalAlerts(){
+ const p=currentPatient(); if(!p){$('clinicalAlerts').innerHTML='<div class="empty">No patient selected.</div>';return}
+ let rows=allRows(p).filter(r=>r.record?.sofaSnapshot);
+ const sh=$('shiftFilter')?.value||'ALL';
+ if(sh!=='ALL')rows=rows.filter(r=>r.shift===sh);
+ const rg=$('rangeSelect')?.value||'all'; if(rg!=='all')rows=rows.slice(-Number(rg));
+ if(!rows.length){$('clinicalAlerts').innerHTML='<div class="empty">No saved SOFA assessments. Save an assessment to enable deterioration alerts.</div>';return}
+ const latest=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;
+ const x=latest.record.sofaSnapshot,old=prev?.record?.sofaSnapshot;
+ const organNames={respiratory:'Respiratory',coagulation:'Coagulation',liver:'Liver',cardiovascular:'Cardiovascular',cns:'CNS',renal:'Renal'};
+ let alerts=[];
+ if(!x.total||x.total===null||Object.values(x.components||{}).some(v=>v===null||v===undefined)){
+   alerts.push({type:'info',title:'Incomplete SOFA assessment',body:`A complete SOFA total is unavailable. Missing domains: ${(x.missing||Object.entries(x.components||{}).filter(([,v])=>v==null).map(([k])=>k)).join(', ')||'not specified'}. Missing values are not assumed to be zero.`});
+ }
+ if(old){
+  const delta=(Number.isFinite(Number(x.total))&&x.total!==null&&Number.isFinite(Number(old.total))&&old.total!==null)?Number(x.total)-Number(old.total):null;
+  if(delta!==null&&delta>=2)alerts.push({type:'danger',title:'SOFA total increased by 2 or more',body:`SOFA increased from ${old.total}/24 to ${x.total}/24 (+${delta}). This is a clinically important worsening signal that warrants prompt bedside reassessment and review under local escalation policy.`});
+  if(delta!==null&&delta<0)alerts.push({type:'info',title:'SOFA total decreased',body:`SOFA decreased from ${old.total}/24 to ${x.total}/24 (${delta}). This suggests improvement in the recorded score, but does not alone establish clinical recovery.`});
+  for(const [k,name] of Object.entries(organNames)){
+   const before=old.components?.[k],now=x.components?.[k];
+   if(before!=null&&now!=null&&now>before)alerts.push({type:now>=3?'danger':'warning',title:`${name} dysfunction worsened`,body:`${name} SOFA component increased from ${before}/4 to ${now}/4. Review the underlying observations, interventions and clinical status.`});
+   if(before!=null&&now!=null&&now<before)alerts.push({type:'info',title:`${name} score improved`,body:`${name} SOFA component decreased from ${before}/4 to ${now}/4. Confirm that the improvement is supported by current clinical findings.`});
+  }
+ }
+ for(const [k,name] of Object.entries(organNames)){
+  const v=x.components?.[k];
+  if(v!=null&&v>=3)alerts.push({type:'danger',title:`Severe ${name.toLowerCase()} dysfunction score`,body:`The latest ${name} component is ${v}/4. Verify source measurements and assess the patient promptly.`});
+ }
+ if(!alerts.length)alerts.push({type:'info',title:'No rule-based SOFA deterioration alert',body:'No worsening pattern matched the alert rules in the available consecutive assessments. This does not exclude clinical deterioration.'});
+ $('clinicalAlerts').innerHTML=`<div class="alert-list">${alerts.map(a=>`<div class="clinical-alert ${a.type==='danger'?'':a.type}"><b>${a.type==='danger'?'⚠ ':a.type==='warning'?'! ':'• '}${escapeHtml(a.title)}</b>${escapeHtml(a.body)}<div class="alert-meta">Latest: ${escapeHtml(label(latest))}${prev?' · Compared with: '+escapeHtml(label(prev)):''}</div></div>`).join('')}</div><div class="muted" style="font-size:.68rem;margin-top:10px">Alert logic: SOFA total rise ≥2, any component rise ≥1, or any latest component ≥3. Scores are screening signals, not autonomous treatment recommendations.</div>`;
+}
+
+function renderOrganDashboard(){
+ const p=currentPatient(); if(!p)return;
+ let rows=allRows(p).filter(r=>r.record?.sofaSnapshot);
+ const shift=$('shiftFilter')?.value||'ALL';
+ if(shift!=='ALL')rows=rows.filter(r=>r.shift===shift);
+ const range=$('rangeSelect')?.value||'all'; if(range!=='all')rows=rows.slice(-Number(range));
+ const keys=[['respiratory','Respiratory','fa-lungs'],['coagulation','Coagulation','fa-droplet'],['liver','Liver','fa-prescription-bottle-medical'],['cardiovascular','Cardiovascular','fa-heart-pulse'],['cns','CNS','fa-brain'],['renal','Renal','fa-kidney']];
+ const latest=rows[rows.length-1]?.record?.sofaSnapshot;
+ const previous=rows.length>1?rows[rows.length-2].record.sofaSnapshot:null;
+ const colors=['#e8f5ee','#fff7dc','#ffead8','#ffe0df','#f8d5d8'];
+ const borders=['#9bcbb0','#e7ce76','#e9ad78','#e28b86','#d97980'];
+ const labels=['No dysfunction','Mild','Moderate','Severe','Critical'];
+ $('organTiles').innerHTML=keys.map(([k,n,ic])=>{
+  const v=latest?.components?.[k]; const old=previous?.components?.[k];
+  let trend='No previous comparison',symbol='—',color='#6b8290';
+  if(v!==null&&v!==undefined&&old!==null&&old!==undefined){
+   if(v<old){trend=`Improved by ${old-v}`;symbol='↓';color='#16834a'}
+   else if(v>old){trend=`Worsened by ${v-old}`;symbol='↑';color='#c0392b'}
+   else{trend='Unchanged';symbol='→';color='#657b88'}
+  } else if(v!==null&&v!==undefined){trend='First available assessment'}
+  const score=(v===null||v===undefined)?'—':v;
+  const level=(v===null||v===undefined)?'Not scored':labels[Math.max(0,Math.min(4,Number(v)))];
+  const bg=(v===null||v===undefined)?'#f3f6f8':colors[Number(v)];
+  const border=(v===null||v===undefined)?'#dce7ed':borders[Number(v)];
+  return `<div class="organ-tile" style="background:${bg};border-color:${border}"><div class="organ-top"><span><i class="fas ${ic}"></i> ${n}</span><span style="font-size:.66rem;color:#5c7180">${level}</span></div><div class="organ-score">${score}<small style="font-size:.7rem;color:#617783"> / 4</small></div><div class="organ-change" style="color:${color}">${symbol} ${trend}</div></div>`;
+ }).join('');
+ const complete=rows.filter(r=>Number.isFinite(Number(r.record.sofaSnapshot.total))&&r.record.sofaSnapshot.total!==null);
+ if(!complete.length){$('sofaTotalChart').innerHTML='<div class="empty">No complete SOFA totals to plot. Complete all six domains to generate the trend.</div>';return}
+ const W=Math.max(360,complete.length*82),H=190,L=34,R=14,T=14,B=42,plotW=W-L-R,plotH=H-T-B;
+ const pts=complete.map((r,i)=>({x:L+(complete.length===1?plotW/2:i*plotW/(complete.length-1)),y:T+plotH-(Number(r.record.sofaSnapshot.total)/24)*plotH,v:Number(r.record.sofaSnapshot.total),lab:label(r)}));
+ const grid=[0,6,12,18,24].map(v=>{const y=T+plotH-(v/24)*plotH;return `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#dce6eb" stroke-dasharray="3 4"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#718692">${v}</text>`}).join('');
+ const line=pts.map(p=>`${p.x},${p.y}`).join(' ');
+ const marks=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#176987" stroke="#fff" stroke-width="2"><title>${escapeHtml(p.lab)} — SOFA ${p.v}/24</title></circle><text x="${p.x}" y="${p.y-10}" text-anchor="middle" font-size="10" font-weight="700" fill="#17465d">${p.v}</text><text x="${p.x}" y="${H-23}" text-anchor="middle" font-size="9" fill="#5f7480">${escapeHtml(p.lab.split(' · ').slice(-1)[0])}</text>`).join('');
+ $('sofaTotalChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="SOFA total trend chart">${grid}<polyline points="${line}" fill="none" stroke="#176987" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${marks}<text x="${L}" y="${H-5}" font-size="9" fill="#718692">Assessment date / shift</text></svg>`;
+}
+
+function renderSofaTrend(){
+ const rows=allRows(currentPatient()),assessments=rows.filter(r=>r.record?.sofaSnapshot);
+ if(!assessments.length){$('sofaTrend').innerHTML='<div class="empty">No saved SOFA assessments yet.</div>';return}
+ $('sofaTrend').innerHTML='<h3 style="font-size:.9rem">SOFA assessment history</h3><div class="tablewrap"><table><thead><tr><th>Date / Shift</th><th>Total</th><th>Resp</th><th>Coag</th><th>Liver</th><th>CV</th><th>CNS</th><th>Renal</th></tr></thead><tbody>'+assessments.map(r=>{const x=r.record.sofaSnapshot,c=x.components;return `<tr><td>${escapeHtml(label(r))}</td><td><b>${x.total??'Incomplete'}</b></td>${['respiratory','coagulation','liver','cardiovascular','cns','renal'].map(k=>`<td>${c[k]??'—'}</td>`).join('')}</tr>`}).join('')+'</tbody></table></div>';
+}
+function calculateAndSaveSofa(){
+ const p=currentPatient(),row=allRows(p).slice(-1)[0];
+ if(!p||!row){$('sofaResult').innerHTML='<div class="alert">Select a patient and create a clinical record first.</div>';return}
+ const x=sofaReadInputs(),c=sofaComponentScores(x),missing=Object.entries(c).filter(([,v])=>v===null).map(([k])=>k);
+ const total=missing.length?null:Object.values(c).reduce((a,b)=>a+b,0);
+ const snapshot={...x,components:c,total,missing,calculatedAt:new Date().toISOString(),assessmentWindow:x.window||'Not specified'};
+ const patientRows=patients(),idx=patientRows.findIndex(z=>String(z.id)===String(p.id));
+ const dayIndex=row.index,day=patientRows[idx].dailyRecords[dayIndex];
+ if(window.ICUShift)window.ICUShift.set(patientRows[idx],dayIndex,row.shift,{...row.record,sofaSnapshot:snapshot});
+ else day.sofaSnapshot=snapshot;
+ localStorage.setItem('ICU_PATIENTS',JSON.stringify(patientRows));
+ $('sofaResult').innerHTML=`<div class="alert ${missing.length?'':'good'}"><b>${total===null?'SOFA incomplete':`SOFA total: ${total}/24`}</b><br>${missing.length?`Missing components: ${missing.join(', ')}. Total is not calculated.`:'All six organ systems scored.'}<br>Components: ${Object.entries(c).map(([k,v])=>`${k}: ${v??'—'}`).join(' · ')}</div>`;
+ renderOrganDashboard(); renderClinicalAlerts(); renderSofaTrend();
+}
+function scoreNews2(row, oxygenStatus, confusionStatus, scale){
+ const v=row.record?.vitals||{}, n=row.record?.neuro||{};
+ const bp=String(v.bp??'').split('/');
+ const sbp=number(v.sbp)??(bp.length===2?number(bp[0]):null);
+ const vals={rr:number(v.rr),spo2:number(v.spo2),temp:number(v.temp),sbp,hr:number(v.hr)};
+ const missing=Object.entries(vals).filter(([,x])=>x===null).map(([k])=>k);
+ if(missing.length||!oxygenStatus||!confusionStatus)return {ready:false,missing,vals};
+ const bands=(x,rules)=>{for(const [test,score] of rules)if(test(x))return score;return 0};
+ const points={
+  rr:bands(vals.rr,[[x=>x<=8,3],[x=>x<=11,1],[x=>x<=20,0],[x=>x<=24,2],[x=>true,3]]),
+  spo2:scale==='2'?bands(vals.spo2,[[x=>x<=83,3],[x=>x<=85,2],[x=>x<=87,1],[x=>x<=92,0],[x=>x<=94,1],[x=>x<=96,2],[x=>true,3]]):bands(vals.spo2,[[x=>x<=91,3],[x=>x<=93,2],[x=>x<=95,1],[x=>true,0]]),
+  temp:bands(vals.temp,[[x=>x<=35,3],[x=>x<=36,1],[x=>x<=38,0],[x=>x<=39,1],[x=>true,2]]),
+  sbp:bands(vals.sbp,[[x=>x<=90,3],[x=>x<=100,2],[x=>x<=110,1],[x=>x<=219,0],[x=>true,3]]),
+  hr:bands(vals.hr,[[x=>x<=40,3],[x=>x<=50,1],[x=>x<=90,0],[x=>x<=110,1],[x=>x<=130,2],[x=>true,3]]),
+  oxygen:oxygenStatus==='oxygen'?2:0,
+  consciousness:confusionStatus==='alert'?0:3
+ };
+ if(scale==='2') points.spo2=bands(vals.spo2,[[x=>x<=83,3],[x=>x<=85,2],[x=>x<=87,1],[x=>x<=92,0],[x=>x<=94,1],[x=>x<=96,2],[x=>true,3]]);
+ const total=Object.values(points).reduce((a,b)=>a+b,0),single=Object.values(points).some(x=>x===3);
+ return {ready:true,total,points,vals,single,level:total>=7?'High (≥7)':total>=5?'Urgent review (5–6)':single?'Urgent review (single parameter score 3)':'Lower NEWS2 band (0–4)'};
+}
+function renderNews2(rows){
+ const latest=rows[rows.length-1];if(!latest){$('news2Panel').innerHTML='<div class="empty">No records available.</div>';return}
+ const cfgKey='ICU_ANALYTICS_CONFIG_'+String(currentPatient()?.id||'none');
+ let cfg={};try{cfg=JSON.parse(localStorage.getItem(cfgKey)||'{}')}catch(e){}
+ $('oxygenStatus').value=cfg.oxygenStatus||'';$('confusionStatus').value=cfg.confusionStatus||'';$('spo2Scale').value=cfg.scale||'1';
+ const result=scoreNews2(latest,$('oxygenStatus').value,$('confusionStatus').value,$('spo2Scale').value);
+ if(!result.ready){$('news2Panel').innerHTML=`<div class="alert">NEWS2 not calculated. Confirm oxygen status and ACVPU consciousness, and enter valid measurements. Missing observations: ${result.missing?.join(', ')||'oxygen status / confusion assessment'}.</div>`;return}
+ const cls=result.total>=7?'alert':result.total>=5||result.single?'alert':'alert good';
+ $('news2Panel').innerHTML=`<div class="${cls}"><div class="news-score">${result.total} <small style="font-size:.8rem">NEWS2</small></div><b>${result.level}</b><br><small>Latest record: ${escapeHtml(label(latest))}. Follow local escalation protocol; do not delay clinical review for score calculation.</small></div><div class="news-components">${Object.entries(result.points).map(([k,v])=>`<div class="news-component">${escapeHtml(k.toUpperCase())}<b>${v}</b></div>`).join('')}</div>`;
+}
+function renderTimeline(rows){
+ if(!rows.length)return '<div class="empty">No clinical records yet.</div>';
+ return `<div class="timeline">${rows.map(r=>{
+  const rec=r.record||{},v=rec.vitals||{},inv=rec.investigations||{},labs=Object.entries(inv).filter(([,x])=>number(x)!==null);
+  const vital=[['HR',v.hr],['MAP',v.map],['SpO₂',v.spo2],['RR',v.rr]].filter(([,x])=>number(x)!==null).map(([k,x])=>`${k} ${fmt(number(x))}`).join(' · ');
+  const note=rec.notes?String(rec.notes).slice(0,240):'';
+  const meta=rec._shiftMeta?.copiedFrom?` · copied initially from ${rec._shiftMeta.copiedFrom} (verify new observations)`:'';
+  return `<div class="event"><strong>${escapeHtml(label(r))}</strong><p>${escapeHtml(vital||'No vital observations')} · ${labs.length} numeric lab fields${escapeHtml(meta)}</p>${note?`<p>${escapeHtml(note)}</p>`:''}${rec.apacheSnapshot?.calculatedScore!=null?`<p>APACHE II recorded: ${escapeHtml(String(rec.apacheSnapshot.calculatedScore))}</p>`:''}</div>`;
+ }).join('')}</div>`;
+}
+function buildClinicalReport(rows){
+ if(!rows.length)return 'No clinical data available.';
+ const latest=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null,r=latest.record||{},v=r.vitals||{},inv=r.investigations||{};
+ const lines=[`Patient: ${currentPatient()?.name||'Unnamed'} (MRN ${currentPatient()?.fileNo||'—'})`,`Latest documented record: ${label(latest)}.`];
+ if(prev)lines.push(`Compared with previous record: ${label(prev)}.`);
+ const important=[['Sodium', 'Sodium (mEq/L)'],['Potassium','Potassium (mEq/L)'],['Creatinine','Creatinine (mg/dL)'],['WBC','WBC (x10³/µL)'],['Lactate','Lactate (mmol/L)']];
+ important.forEach(([name,key])=>{const cur=number(inv[key]??inv[name]),old=prev?number(prev.record?.investigations?.[key]??prev.record?.investigations?.[name]):null;if(cur!==null)lines.push(`${name}: ${fmt(cur)}${old!==null?` (previous ${fmt(old)}, change ${cur-old>0?'+':''}${fmt(cur-old)})`:''}.`)});
+ if(v.map!=null)lines.push(`Latest MAP: ${fmt(number(v.map))} mmHg.`);
+ if(v.hr!=null)lines.push(`Latest HR: ${fmt(number(v.hr))}/min.`);
+ if(v.spo2!=null)lines.push(`Latest SpO₂: ${fmt(number(v.spo2))}%.`);
+ lines.push('Interpretation: review direction of change alongside clinical examination, treatment, fluid balance, urine output, oxygen/ventilatory support and timing of samples. Missing or copied-forward values must not be interpreted as new measurements.');
+ return `<div class="muted" style="white-space:pre-line">${escapeHtml(lines.join('\\n'))}</div><button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('clinicalReportText').innerText)" style="margin-top:12px;padding:10px 14px;border:0;border-radius:10px;background:#176987;color:white">Copy report</button><div id="clinicalReportText" style="display:none">${escapeHtml(lines.join('\\n'))}</div>`;
+}
+function assessTrajectory(rows){
+ if(rows.length<2)return '<div class="alert">Not enough consecutive records to assess trajectory. Save at least two shift/day records.</div>';
+ const a=rows[rows.length-2].record,b=rows[rows.length-1].record;
+ const av=a.vitals||{},bv=b.vitals||{},an=a.neuro||{},bn=b.neuro||{},ai=a.investigations||{},bi=b.investigations||{};
+ let worse=[],better=[];
+ const compare=(label,oldv,newv,badDirection,badLimit,goodLimit)=>{
+  oldv=number(oldv);newv=number(newv);if(oldv==null||newv==null)return;
+  const diff=newv-oldv;
+  if(badDirection==='up' && diff>=goodLimit && newv>badLimit)worse.push(`${label} increased (${fmt(oldv)} → ${fmt(newv)})`);
+  if(badDirection==='down' && diff<=-goodLimit && newv<badLimit)worse.push(`${label} decreased (${fmt(oldv)} → ${fmt(newv)})`);
+  if(badDirection==='up' && diff<=-goodLimit && oldv>badLimit)better.push(`${label} decreased toward target (${fmt(oldv)} → ${fmt(newv)})`);
+  if(badDirection==='down' && diff>=goodLimit && oldv<badLimit)better.push(`${label} increased toward target (${fmt(oldv)} → ${fmt(newv)})`);
+ };
+ compare('MAP',av.map,bv.map,'down',65,10);
+ compare('SpO₂',av.spo2,bv.spo2,'down',90,3);
+ compare('Heart rate',av.hr,bv.hr,'up',100,20);
+ compare('Respiratory rate',av.rr,bv.rr,'up',24,5);
+ compare('Sodium',ai['Sodium (mEq/L)']??ai.Sodium,bi['Sodium (mEq/L)']??bi.Sodium,'up',145,5);
+ compare('Creatinine',ai['Creatinine (mg/dL)'],bi['Creatinine (mg/dL)'],'up',1.2,0.3);
+ const g=(n)=>number(n.gcsTotal)??(n?((number(n.gcsE)||0)+(number(n.gcsV)||0)+(number(n.gcsM)||0)):null);
+ let og=g(an),ng=g(bn);if(og!=null&&ng!=null){if(ng<og)worse.push(`GCS decreased (${og} → ${ng})`);if(ng>og)better.push(`GCS increased (${og} → ${ng})`)}
+ const title=worse.length>better.length?'Deterioration signals':better.length>worse.length?'Improvement signals':'Mixed / no clear direction';
+ const cls=worse.length>better.length?'alert':better.length>worse.length?'alert good':'alert';
+ const details=[...worse.map(x=>'Possible concern: '+x),...better.map(x=>'Possible improvement: '+x)];
+ return `<div class="${cls}"><b>${title}</b><br>${details.length?details.map(escapeHtml).join('<br>'):'No significant directional change detected in the configured comparisons.'}<br><small>Compared ${escapeHtml(label(rows[rows.length-2]))} with ${escapeHtml(label(rows[rows.length-1]))}. This is a rule-based trend aid, not a validated ICU severity score.</small></div>`;
+}
+function render(){
+ const p=currentPatient();if(!p){$('patientInfo').textContent='No patient selected. Select a patient from Dashboard.';return}
+ $('patientInfo').innerHTML=`<div><b>${escapeHtml(p.name||'Unnamed patient')}</b><br><span class="muted">MRN: ${escapeHtml(p.fileNo||'—')} · ${escapeHtml(p.diagnosis||'No diagnosis entered')}</span></div><div><span class="pill">Analytics for selected patient</span></div>`;
+ let rows=allRows(p),shift=$('shiftFilter').value;if(shift!=='ALL')rows=rows.filter(r=>r.shift===shift);
+ let range=$('rangeSelect').value;if(range!=='all')rows=rows.slice(-Number(range));
+ metricCatalog(rows);
+ let key=$('metricSelect').value||'vital:vitals.map';
+ renderChart(rows,key);
+ $('labTable').innerHTML=compareTable(rows,'lab');
+ $('vitalTable').innerHTML=compareTable(rows,'vital');
+ $('clinicalFlags').innerHTML=makeFlags(rows); $('trajectoryAssessment').innerHTML=assessTrajectory(rows);
+ $('news2Panel').innerHTML=''; renderNews2(allRows(p)); $('clinicalTimeline').innerHTML=renderTimeline(allRows(p)); $('clinicalReport').innerHTML=buildClinicalReport(rows); renderOrganDashboard(); renderClinicalAlerts(); renderSofaTrend();
+ let latest=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;
+ $('statusCards').innerHTML=[
+  ['Records reviewed',rows.length,`${shift==='ALL'?'All shifts':SHIFT_NAME[shift]+' shift'}`],
+  ['Latest record',latest?label(latest):'—',latest?'Latest available observation':'No saved records'],
+  ['MAP latest',latest?fmt(number(latest.record?.vitals?.map))+' mmHg':'—',prev&&latest?deltaText(number(prev.record?.vitals?.map),number(latest.record?.vitals?.map)):'Needs comparison'],
+  ['SpO₂ latest',latest?fmt(number(latest.record?.vitals?.spo2))+'%':'—',prev&&latest?deltaText(number(prev.record?.vitals?.spo2),number(latest.record?.vitals?.spo2)):'Needs comparison']
+ ].map(x=>`<div class="metric"><div class="name">${escapeHtml(x[0])}</div><div class="value">${escapeHtml(String(x[1]))}</div><div class="muted">${escapeHtml(x[2])}</div></div>`).join('');
+}
+$('shiftFilter').addEventListener('change',render);$('rangeSelect').addEventListener('change',render);$('chartType').addEventListener('change',()=>{let p=currentPatient(),rows=allRows(p),sh=$('shiftFilter').value;if(sh!=='ALL')rows=rows.filter(r=>r.shift===sh);let rg=$('rangeSelect').value;if(rg!=='all')rows=rows.slice(-Number(rg));renderChart(rows,$('metricSelect').value)});$('metricSelect').addEventListener('change',()=>{let p=currentPatient(),rows=allRows(p),sh=$('shiftFilter').value;if(sh!=='ALL')rows=rows.filter(r=>r.shift===sh);let rg=$('rangeSelect').value;if(rg!=='all')rows=rows.slice(-Number(rg));renderChart(rows,$('metricSelect').value)});
+['oxygenStatus','confusionStatus','spo2Scale'].forEach(id=>$(id).addEventListener('change',()=>{const key='ICU_ANALYTICS_CONFIG_'+String(currentPatient()?.id||'none');localStorage.setItem(key,JSON.stringify({oxygenStatus:$('oxygenStatus').value,confusionStatus:$('confusionStatus').value,scale:$('spo2Scale').value}));render()}));
+window.addEventListener('storage',render);window.addEventListener('DOMContentLoaded',()=>window.ICUStorageReady.then(()=>{render();sofaLoadLatest();renderSofaTrend();$('sofaCalculate').addEventListener('click',calculateAndSaveSofa);$('sofaLoad').addEventListener('click',sofaLoadLatest)}));
+</script></body></html>

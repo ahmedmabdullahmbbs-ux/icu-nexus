@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ICU Nexus | Lab Investigations Portal (Full List + Color Coding)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 24px;
+            color: #1a2c3e;
+        }
+        .page-container { max-width: 1600px; margin: 0 auto; }
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 28px;
+            padding: 18px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 60px;
+            padding: 8px 20px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.35); }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eef3fc;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c9cd4;
+            padding-left: 14px;
+        }
+        .context-info {
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.8rem;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(31,110,140,0.3); }
+        .btn-outline { background: transparent; border: 1px solid #cbdde9; color: #1f6e8c; }
+        .btn-outline:hover { background: #eef3fc; transform: none; }
+        .btn-success { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .status-badge {
+            border-radius: 60px;
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-pending { background: #fff3e0; color: #c45c00; }
+        .status-completed { background: #e0f7e8; color: #1e7b48; }
+        .empty-state { text-align: center; padding: 48px; color: #8aaec0; }
+        .request-card {
+            background: #f9fbfe;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 6px solid #2c9cd4;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2edf5;
+            padding-bottom: 12px;
+        }
+        .patient-badge {
+            background: #e2f0f9;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .source-badge {
+            background: #e8eaf6;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .source-doctor { background: #e3f2fd; color: #01579b; }
+        .source-manual { background: #f3e5f5; color: #4a148c; }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .quick-complete-btn { background: #27ae60; }
+        .quick-complete-btn:hover { background: #2ecc71; }
+        .delete-btn { background: #e74c3c; }
+        .delete-btn:hover { background: #c0392b; }
+        .order-context {
+            background: #fff9c4;
+            border-radius: 16px;
+            padding: 8px 12px;
+            margin: 8px 0;
+            font-size: 0.75rem;
+            border-left: 3px solid #f9a825;
+        }
+        .result-area {
+            margin-top: 16px;
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 16px;
+        }
+        .result-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        .result-table th, .result-table td { padding: 8px; border-bottom: 1px solid #e2edf5; text-align: left; }
+        .result-table input { width: 100%; padding: 8px 12px; border: 1.5px solid #e2edf5; border-radius: 16px; }
+        .section-title { font-weight: 700; margin-top: 16px; margin-bottom: 8px; color: #134e6b; }
+        .custom-test-highlight {
+            background-color: #f3e5f5;
+            border-left: 3px solid #9c27b0;
+        }
+        .custom-badge {
+            background: #9c27b0;
+            color: white;
+            font-size: 0.6rem;
+            border-radius: 12px;
+            padding: 2px 8px;
+            margin-left: 8px;
+        }
+        .hint { font-size: 0.7rem; color: #5f7f9a; margin-top: 4px; }
+        @media (max-width: 700px) { .card { padding: 18px; } }
+    </style>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-flask" style="font-size: 1.6rem;"></i> <strong style="font-size: 1.4rem;">Lab Investigations Portal</strong><br><span style="font-size: 0.7rem;">Full ICU panel | Custom tests highlighted in purple</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-microscope"></i> Investigation Requests</div>
+        <div class="filter-bar">
+            <button id="filterAllBtn" class="btn-outline"><i class="fas fa-list"></i> All (Pending first)</button>
+            <button id="filterPendingBtn" class="btn-outline"><i class="fas fa-hourglass-half"></i> Pending only</button>
+            <button id="filterCompletedBtn" class="btn-outline"><i class="fas fa-check-circle"></i> Completed only</button>
+            <button id="newManualRequestBtn" class="btn-outline"><i class="fas fa-plus-circle"></i> + New Request</button>
+        </div>
+        <div id="investigationsListContainer"><div class="empty-state"><i class="fas fa-vial"></i> Loading...</div></div>
+    </div>
+</div>
+
+<script>
+    // ======================== FULL LIST OF ICU INVESTIGATIONS ========================
+    const FULL_TEST_LIST = {
+        "🩸 CBC": ["Hb (g/dL)", "WBC (x10³/µL)", "Platelets (x10³/µL)", "HCT (%)", "MCV (fL)", "MCH (pg)", "MCHC (g/dL)", "RDW (%)", "Neutrophils (%)", "Lymphocytes (%)", "Monocytes (%)", "Eosinophils (%)", "Basophils (%)"],
+        "🧪 Renal Function": ["Creatinine (mg/dL)", "Urea (mg/dL)", "Uric Acid (mg/dL)", "eGFR (mL/min)"],
+        "⚡ Electrolytes": ["Sodium (mEq/L)", "Potassium (mEq/L)", "Calcium (mg/dL)", "Ionized Calcium (mmol/L)", "Magnesium (mg/dL)", "Phosphorus (mg/dL)", "Chloride (mEq/L)"],
+        "🧬 Liver Function": ["ALT (U/L)", "AST (U/L)", "ALP (U/L)", "GGT (U/L)", "Total Bilirubin (mg/dL)", "Direct Bilirubin (mg/dL)", "Indirect Bilirubin (mg/dL)", "Total Protein (g/dL)", "Albumin (g/dL)"],
+        "🩸 Coagulation": ["PT (sec)", "INR", "PTT (sec)", "Fibrinogen (mg/dL)", "D-Dimer (mg/L)"],
+        "❤️ Cardiac Markers": ["Troponin I (ng/mL)", "Troponin T (ng/mL)", "CK-MB (U/L)", "BNP (pg/mL)", "NT-proBNP (pg/mL)"],
+        "🔥 Inflammatory": ["CRP (mg/L)", "ESR (mm/hr)", "Procalcitonin (ng/mL)", "Ferritin (ng/mL)", "LDH (U/L)"],
+        "🩸 Blood Gas": ["pH", "pCO2 (mmHg)", "pO2 (mmHg)", "HCO3 (mmol/L)", "Base Excess", "Lactate (mmol/L)"],
+        "💧 Urine": ["Urine Protein", "Urine Blood", "Urine RBC (/HPF)", "Urine WBC (/HPF)", "Urine Casts", "Urine Culture"],
+        "🦠 Viral Serology": ["HBsAg", "Anti-HBs", "Anti-HBc", "Anti-HCV", "Anti-HIV", "CMV PCR", "EBV PCR"],
+        "🦴 Thyroid": ["TSH (mIU/L)", "Free T4 (pmol/L)", "Free T3 (pmol/L)"],
+        "💪 Iron Studies": ["Serum Iron (µg/dL)", "TIBC", "Transferrin Saturation (%)", "Ferritin (ng/mL)"],
+        "🥦 Vitamins": ["Vitamin B12 (pg/mL)", "Vitamin D (ng/mL)", "Folate (ng/mL)"]
+    };
+
+    // Flatten for quick lookup (to detect custom tests)
+    const ALL_STANDARD_TESTS = new Set();
+    for (let cat in FULL_TEST_LIST) {
+        FULL_TEST_LIST[cat].forEach(t => ALL_STANDARD_TESTS.add(t));
+    }
+
+    let labRequests = [];
+    let currentFilter = 'all';
+    let patientNameCache = {};
+
+    function getPatients() { return JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]"); }
+    function getCurrentPatientId() { let id = localStorage.getItem("ICU_CURRENT_PATIENT"); if(!id && getPatients().length) id = getPatients()[0].id; return id; }
+    
+    function getPatientNameById(pid) {
+        if (patientNameCache[pid]) return patientNameCache[pid];
+        const patients = getPatients();
+        const p = patients.find(p => p.id == pid);
+        patientNameCache[pid] = p?.name || "Unknown";
+        return patientNameCache[pid];
+    }
+    
+    function getPatientMRNById(pid) {
+        const patients = getPatients();
+        const p = patients.find(p => p.id == pid);
+        return p?.fileNo || "—";
+    }
+
+    // Auto-sync from doctor orders
+    function syncOrdersToLabRequests() {
+        const allOrders = JSON.parse(localStorage.getItem("ICU_ORDERS") || "[]");
+        let existing = JSON.parse(localStorage.getItem("ICU_LAB_REQUESTS") || "[]");
+        const existingMap = new Map();
+        existing.forEach(r => { if (r.sourceOrderId) existingMap.set(r.sourceOrderId, r); });
+        let changed = false;
+        for (let order of allOrders) {
+            const text = (order.clinicalSummary + " " + (order.investigation?.test || "") + " " + (order.doctorOrders || "")).toLowerCase();
+            const isLab = /cbc|blood|lab|lft|rft|creatinine|sodium|potassium|urine|culture|crp|esr|coagulation|pt|inr|troponin|bnp|procalcitonin|ferritin|ldh|blood gas|lactate|amylase|lipase/i.test(text);
+            if (isLab && !existingMap.has(order.id)) {
+                const req = {
+                    id: 'lab_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    sourceOrderId: order.id,
+                    patientId: order.patientId,
+                    orderDate: order.date,
+                    orderTime: order.time,
+                    doctorName: order.signedBy || order.doctorSign || 'Doctor',
+                    investigationRequest: (order.investigation?.test || order.doctorOrders || order.clinicalSummary || "Lab test").substring(0, 100),
+                    clinicalNotes: order.clinicalSummary || '',
+                    status: 'pending',
+                    structuredResults: {},
+                    performedBy: '',
+                    resultDate: null,
+                    createdAt: new Date().toISOString()
+                };
+                existing.push(req);
+                changed = true;
+            }
+        }
+        if (changed) localStorage.setItem("ICU_LAB_REQUESTS", JSON.stringify(existing));
+        return existing;
+    }
+
+    function loadRequests() { labRequests = syncOrdersToLabRequests(); render(); }
+    function saveRequests() { localStorage.setItem("ICU_LAB_REQUESTS", JSON.stringify(labRequests)); window.dispatchEvent(new StorageEvent('storage', { key: 'ICU_LAB_REQUESTS' })); }
+
+    // Quick complete
+    function quickComplete(requestId) {
+        const req = labRequests.find(r => r.id === requestId);
+        if (!req) return;
+        let resultNote = prompt("Enter result (e.g., 'Normal', '5.2', or leave blank):", "");
+        if (resultNote === null) return;
+        const results = {};
+        if (resultNote.trim()) {
+            results[req.investigationRequest] = resultNote.trim();
+        } else {
+            results[req.investigationRequest] = "Completed (no details)";
+        }
+        req.structuredResults = results;
+        req.status = 'completed';
+        req.performedBy = "Lab Technician";
+        req.resultDate = new Date().toISOString();
+        
+        // Sync to daily record
+        const patients = getPatients();
+        const pIdx = patients.findIndex(p => p.id === req.patientId);
+        if (pIdx !== -1 && patients[pIdx].dailyRecords) {
+            const targetDate = req.orderDate || new Date().toLocaleDateString('en-GB');
+            let dayIndex = patients[pIdx].dailyRecords.findIndex(d => d.date === targetDate);
+            if (dayIndex < 0) dayIndex = patients[pIdx].dailyRecords.length - 1;
+            let day = dayIndex >= 0 ? (window.ICUShift ? window.ICUShift.current(patients[pIdx],dayIndex) : patients[pIdx].dailyRecords[dayIndex]) : null;
+            if (day) {
+                if (!day.investigations) day.investigations = {};
+                Object.assign(day.investigations, results);
+                localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+            }
+        }
+        saveRequests();
+        showToast(`✅ Request completed: ${req.investigationRequest}`);
+        render();
+    }
+    
+    function deleteRequest(requestId) {
+        if (confirm("Delete this investigation request permanently?")) {
+            labRequests = labRequests.filter(r => r.id !== requestId);
+            saveRequests();
+            showToast("Request deleted");
+            render();
+        }
+    }
+    
+    // Add custom test to a specific request (without opening detailed form)
+    function addCustomTest(requestId) {
+        const testName = prompt("Enter custom test name (e.g., Lactate, Ferritin, D-Dimer, etc.):");
+        if (!testName) return;
+        if (ALL_STANDARD_TESTS.has(testName)) {
+            alert(`"${testName}" is already a standard test. Use the detailed form to enter its value.`);
+            return;
+        }
+        // We'll add it to the detailed form's custom fields - just trigger detailed section and focus custom name?
+        // Simpler: mark that we want to add this test to the request's pending custom list.
+        // For now, we'll open detailed section and pre-fill custom name.
+        const detailedDiv = document.getElementById(`detailed-${requestId}`);
+        if (detailedDiv) {
+            detailedDiv.style.display = 'block';
+            const customNameInput = document.getElementById(`custom_name_${requestId}`);
+            if (customNameInput) customNameInput.value = testName;
+            customNameInput.focus();
+            showToast(`Added "${testName}" to custom test field. Enter value and submit.`);
+        } else {
+            alert("Please open the detailed form first using 'Enter Multiple Results' button.");
+        }
+    }
+    
+    function submitDetailed(requestId) {
+        const req = labRequests.find(r => r.id === requestId);
+        if (!req) return;
+        const structured = {};
+        // Standard tests
+        const inputs = document.querySelectorAll(`#detailed-inputs-${requestId} input.result-input`);
+        inputs.forEach(inp => {
+            const test = inp.getAttribute('data-test');
+            const val = inp.value.trim();
+            if (test && val) structured[test] = val;
+        });
+        // Custom test
+        const customName = document.getElementById(`custom_name_${requestId}`)?.value.trim();
+        const customVal = document.getElementById(`custom_val_${requestId}`)?.value.trim();
+        if (customName && customVal) structured[customName] = customVal;
+        if (Object.keys(structured).length === 0) {
+            alert("Enter at least one result or use Quick Complete.");
+            return;
+        }
+        const tech = document.getElementById(`tech_${requestId}`)?.value.trim() || "Lab Technician";
+        req.structuredResults = structured;
+        req.status = 'completed';
+        req.performedBy = tech;
+        req.resultDate = new Date().toISOString();
+        
+        const patients = getPatients();
+        const pIdx = patients.findIndex(p => p.id === req.patientId);
+        if (pIdx !== -1 && patients[pIdx].dailyRecords) {
+            const targetDate = req.orderDate || new Date().toLocaleDateString('en-GB');
+            let dayIndex = patients[pIdx].dailyRecords.findIndex(d => d.date === targetDate);
+            if (dayIndex < 0) dayIndex = patients[pIdx].dailyRecords.length - 1;
+            let day = dayIndex >= 0 ? (window.ICUShift ? window.ICUShift.current(patients[pIdx],dayIndex) : patients[pIdx].dailyRecords[dayIndex]) : null;
+            if (day) {
+                if (!day.investigations) day.investigations = {};
+                Object.assign(day.investigations, structured);
+                localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+            }
+        }
+        saveRequests();
+        showToast("Results saved");
+        render();
+    }
+    
+    function reopenRequest(id) {
+        const req = labRequests.find(r => r.id === id);
+        if (req && req.status === 'completed' && confirm("Reopen this request? Results will be cleared.")) {
+            req.status = 'pending';
+            req.structuredResults = {};
+            req.performedBy = '';
+            req.resultDate = null;
+            saveRequests();
+            render();
+            showToast("Request reopened");
+        }
+    }
+    
+    function createManualRequest() {
+        const pid = getCurrentPatientId();
+        if (!pid) { alert("No patient selected. Go to Dashboard first."); return; }
+        const today = new Date().toLocaleDateString('en-GB');
+        const newReq = {
+            id: 'lab_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+            sourceOrderId: null,
+            patientId: pid,
+            orderDate: today,
+            orderTime: new Date().toLocaleTimeString(),
+            doctorName: "Manual Entry",
+            investigationRequest: "Custom panel",
+            clinicalNotes: "Manually added",
+            status: 'pending',
+            structuredResults: {},
+            performedBy: '',
+            resultDate: null,
+            createdAt: new Date().toISOString()
+        };
+        labRequests.push(newReq);
+        saveRequests();
+        render();
+        showToast("New manual request created");
+    }
+    
+    function getFiltered() {
+        let filtered = labRequests;
+        if (currentFilter === 'pending') filtered = labRequests.filter(r => r.status === 'pending');
+        else if (currentFilter === 'completed') filtered = labRequests.filter(r => r.status === 'completed');
+        if (currentFilter === 'all') {
+            const pending = filtered.filter(r => r.status === 'pending');
+            const completed = filtered.filter(r => r.status === 'completed');
+            pending.sort((a,b) => (b.orderDate||'').localeCompare(a.orderDate||''));
+            completed.sort((a,b) => (b.orderDate||'').localeCompare(a.orderDate||''));
+            filtered = [...pending, ...completed];
+        } else {
+            filtered.sort((a,b) => (b.orderDate||'').localeCompare(a.orderDate||''));
+        }
+        return filtered;
+    }
+    
+    function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    
+    // Helper to apply custom highlight class
+    function getTestRowClass(testName) {
+        return ALL_STANDARD_TESTS.has(testName) ? '' : 'custom-test-highlight';
+    }
+    
+    function render() {
+        const container = document.getElementById('investigationsListContainer');
+        const filtered = getFiltered();
+        if (!filtered.length) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-flask"></i> No requests. Doctor\'s orders will appear automatically.</div>';
+            return;
+        }
+        let html = '';
+        for (let req of filtered) {
+            const isPending = req.status === 'pending';
+            html += `<div class="request-card">`;
+            html += `<div class="request-header">`;
+            html += `<div><span class="patient-badge"><i class="fas fa-user-injured"></i> ${escapeHtml(getPatientNameById(req.patientId))} (MRN: ${escapeHtml(getPatientMRNById(req.patientId))})</span>`;
+            html += `<span class="source-badge ${req.sourceOrderId ? 'source-doctor' : 'source-manual'}">${req.sourceOrderId ? '<i class="fas fa-user-md"></i> Doctor\'s Order' : '<i class="fas fa-hand-pointer"></i> Manual'}</span>`;
+            html += `<div><i class="fas fa-calendar-alt"></i> ${escapeHtml(req.orderDate || '?')} ${escapeHtml(req.orderTime || '')}</div></div>`;
+            html += `<div><span class="status-badge ${isPending ? 'status-pending' : 'status-completed'}">${isPending ? '<i class="fas fa-hourglass-half"></i> PENDING' : '<i class="fas fa-check-double"></i> COMPLETED'}</span></div>`;
+            html += `</div>`;
+            html += `<div><strong>Request:</strong> ${escapeHtml(req.investigationRequest)}</div>`;
+            if (req.clinicalNotes) html += `<div class="order-context"><i class="fas fa-notes-medical"></i> ${escapeHtml(req.clinicalNotes)}</div>`;
+            html += `<div><strong>Ordered by:</strong> ${escapeHtml(req.doctorName)}</div>`;
+            
+            if (isPending) {
+                html += `<div class="action-buttons">`;
+                html += `<button class="quick-complete-btn" onclick="quickComplete('${req.id}')"><i class="fas fa-check-circle"></i> ✅ Quick Complete</button>`;
+                html += `<button class="delete-btn" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash-alt"></i> 🗑️ Delete</button>`;
+                html += `<button class="btn-outline" onclick="toggleDetailed('${req.id}')"><i class="fas fa-edit"></i> ✏️ Enter Multiple Results</button>`;
+                html += `<button class="btn-outline" onclick="addCustomTest('${req.id}')"><i class="fas fa-plus"></i> ➕ Add Custom Test</button>`;
+                html += `</div>`;
+                // Detailed form (hidden by default)
+                html += `<div id="detailed-${req.id}" style="display:none;" class="result-area">`;
+                html += `<label>Full Investigation Panel (scroll to see all)</label>`;
+                html += `<div id="detailed-inputs-${req.id}">`;
+                for (let cat in FULL_TEST_LIST) {
+                    html += `<div class="section-title">${cat}</div>`;
+                    html += `<table class="result-table"><tbody>`;
+                    for (let test of FULL_TEST_LIST[cat]) {
+                        const existingVal = req.structuredResults?.[test] || '';
+                        const rowClass = getTestRowClass(test);
+                        html += `<tr class="${rowClass}">`;
+                        html += `<td><strong>${escapeHtml(test)}</strong>${!ALL_STANDARD_TESTS.has(test) ? '<span class="custom-badge">Custom</span>' : ''}</td>`;
+                        html += `<td><input type="text" class="result-input" data-test="${escapeHtml(test)}" placeholder="Result" value="${escapeHtml(existingVal)}"></td>`;
+                        html += `</tr>`;
+                    }
+                    html += `</tbody></table>`;
+                }
+                // Custom test row (dynamic)
+                html += `<div class="section-title">➕ Add Custom Test (will be highlighted)</div>`;
+                html += `<table class="result-table"><tbody>`;
+                html += `<tr><td><input type="text" id="custom_name_${req.id}" placeholder="Test name (e.g., Lactate, Ferritin)"></td>`;
+                html += `<td><input type="text" id="custom_val_${req.id}" placeholder="Result value"></td></tr>`;
+                html += `</tbody></table>`;
+                html += `<input type="text" id="tech_${req.id}" placeholder="Technologist name" style="margin-top:8px; width:100%;">`;
+                html += `<div style="margin-top:12px;"><button onclick="submitDetailed('${req.id}')"><i class="fas fa-save"></i> Submit Detailed Results</button></div>`;
+                html += `</div></div>`;
+            } else {
+                // Completed view – highlight custom tests
+                html += `<div class="result-area" style="background:#e6f4ea;">`;
+                html += `<strong>Results:</strong><div style="background:white; border-radius:16px; padding:12px; margin-top:8px;">`;
+                for (let [k, v] of Object.entries(req.structuredResults || {})) {
+                    const isCustom = !ALL_STANDARD_TESTS.has(k);
+                    const highlightClass = isCustom ? 'custom-test-highlight' : '';
+                    html += `<div class="${highlightClass}" style="padding:4px 8px; margin:2px 0; border-radius:8px;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}${isCustom ? ' <span class="custom-badge">Custom</span>' : ''}</div>`;
+                }
+                html += `</div>`;
+                html += `<div style="margin-top:8px;"><i class="fas fa-user-check"></i> ${escapeHtml(req.performedBy)} on ${req.resultDate ? new Date(req.resultDate).toLocaleString() : '—'}</div>`;
+                html += `<div class="action-buttons" style="margin-top:12px;">`;
+                html += `<button class="btn-outline" onclick="reopenRequest('${req.id}')"><i class="fas fa-undo-alt"></i> Reopen</button>`;
+                html += `<button class="delete-btn" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash-alt"></i> Delete</button>`;
+                html += `</div></div>`;
+            }
+            html += `</div>`;
+        }
+        container.innerHTML = html;
+    }
+    
+    function toggleDetailed(id) {
+        const div = document.getElementById(`detailed-${id}`);
+        if (div) div.style.display = div.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#134e6b;color:white;padding:12px 24px;border-radius:40px;z-index:1000;';
+        t.innerHTML = '<i class="fas fa-info-circle"></i> ' + msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+    
+    function setFilter(f) {
+        currentFilter = f;
+        render();
+        ['filterAllBtn','filterPendingBtn','filterCompletedBtn'].forEach(id => {
+            const btn = document.getElementById(id);
+            if(btn) { btn.classList.add('btn-outline'); btn.style.background = ''; btn.style.color = '#1f6e8c'; }
+        });
+        const active = document.getElementById(f === 'all' ? 'filterAllBtn' : (f === 'pending' ? 'filterPendingBtn' : 'filterCompletedBtn'));
+        if(active) { active.style.background = 'linear-gradient(135deg, #1f6e8c, #185f7a)'; active.classList.remove('btn-outline'); active.style.color = 'white'; }
+    }
+    
+    // Expose functions globally
+    window.quickComplete = quickComplete;
+    window.deleteRequest = deleteRequest;
+    window.submitDetailed = submitDetailed;
+    window.reopenRequest = reopenRequest;
+    window.toggleDetailed = toggleDetailed;
+    window.addCustomTest = addCustomTest;
+    
+    document.getElementById('filterAllBtn')?.addEventListener('click', () => setFilter('all'));
+    document.getElementById('filterPendingBtn')?.addEventListener('click', () => setFilter('pending'));
+    document.getElementById('filterCompletedBtn')?.addEventListener('click', () => setFilter('completed'));
+    document.getElementById('newManualRequestBtn')?.addEventListener('click', createManualRequest);
+    window.addEventListener('storage', (e) => { if (e.key === 'ICU_ORDERS' || e.key === 'ICU_PATIENTS' || e.key === 'ICU_LAB_REQUESTS') loadRequests(); });
+    window.addEventListener('DOMContentLoaded', ()=>window.ICUStorageReady.then(()=>loadRequests()));
+</script>
+</body>
+</html>

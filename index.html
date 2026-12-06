@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU Nexus | Central Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2fa 0%, #e2eaf2 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 32px;
+            padding: 20px 32px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.2);
+        }
+        .logo h1 { font-size: 1.8rem; display: flex; gap: 12px; align-items: center; }
+        .stats { display: flex; gap: 20px; }
+        .stat-card { background: rgba(255,255,255,0.15); border-radius: 60px; padding: 8px 20px; text-align: center; backdrop-filter: blur(4px);}
+        /* Patient Bar */
+        .patient-bar {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .selector-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        select, button {
+            padding: 10px 20px;
+            border-radius: 60px;
+            border: 1px solid #cde0ec;
+            background: white;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            color: white;
+            border: none;
+            transition: 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(31,110,140,0.3);}
+        /* Grid Modules */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+        .module-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid #e2edf5;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .module-card:hover { transform: translateY(-6px); border-color: #2c9cd4; box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15);}
+        .module-icon { font-size: 2.8rem; color: #1f6e8c; margin-bottom: 12px; }
+        .module-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; color: #134e6b; }
+        .module-desc { font-size: 0.8rem; color: #5f7f9a; }
+        hr { margin: 20px 0; border-color: #d9e6f2; }
+        @media (max-width: 700px) { .modules-grid { grid-template-columns: 1fr; } }
+    </style>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <div class="logo"><h1><i class="fas fa-microchip"></i> ICU Nexus</h1><span>Multi-page Synchronized Platform</span></div>
+        <div class="stats">
+            <div class="stat-card"><i class="fas fa-user-md"></i> <span id="globalPatientName">—</span></div>
+            <div class="stat-card"><i class="fas fa-calendar-alt"></i> <span id="globalDayDisplay">Day —</span></div>
+        </div>
+    </div>
+
+    <div class="patient-bar">
+        <div class="selector-group"><i class="fas fa-users"></i> <strong>Patient:</strong>
+            <select id="globalPatientSelect"></select>
+            <button id="newPatientBtn"><i class="fas fa-plus"></i> New Patient</button>
+        </div>
+        <div class="selector-group"><i class="fas fa-chart-line"></i> <strong>Day:</strong>
+            <select id="globalDaySelect"></select>
+            <button id="addDayBtn"><i class="fas fa-calendar-plus"></i> Add Day</button>
+        </div>
+    </div>
+
+    <div class="modules-grid">
+        <div class="module-card" data-page="PatientIdentity.html"><div class="module-icon"><i class="fas fa-id-card"></i></div><div class="module-title">1. Patient Identity</div><div class="module-desc">Demographics, diagnosis, shift</div></div>
+        <div class="module-card" data-page="ICUFollowup.html"><div class="module-icon"><i class="fas fa-stethoscope"></i></div><div class="module-title">2. ICU Follow-up</div><div class="module-desc">Vitals, GCS, Neuro, Airway, Fluids</div></div>
+        <div class="module-card" data-page="DailyInvestigations.html"><div class="module-icon"><i class="fas fa-flask"></i></div><div class="module-title">3. Daily Investigations</div><div class="module-desc">Labs, Blood gas, culture</div></div>
+        <div class="module-card" data-page="APACHE_II.html"><div class="module-icon"><i class="fas fa-chart-simple"></i></div><div class="module-title">4. APACHE II Score</div><div class="module-desc">Auto-calculated from vitals + labs</div></div>
+        <div class="module-card" data-page="DoctorsOrders.html"><div class="module-icon"><i class="fas fa-prescription"></i></div><div class="module-title">5. Doctor's Orders</div><div class="module-desc">Orders, medications, signatures</div></div>
+        <div class="module-card" data-page="investigation.html"><div class="module-icon"><i class="fas fa-microscope"></i></div><div class="module-title">6. Investigation Panel</div><div class="module-desc">Advanced lab & diagnostics tracker</div></div>
+        <div class="module-card" data-page="pharmacy.html"><div class="module-icon"><i class="fas fa-pills"></i></div><div class="module-title">7. Pharmacy Manager</div><div class="module-desc">Medication orders & dispense log</div></div>
+        <div class="module-card" data-page="Summary.html"><div class="module-icon"><i class="fas fa-file-alt"></i></div><div class="module-title">8. Summary</div><div class="module-desc">Complete clinical snapshot & export</div></div>
+        <div class="module-card" data-page="Analytics.html"><div class="module-icon"><i class="fas fa-chart-line"></i></div><div class="module-title">9. Clinical Analytics</div><div class="module-desc">Patient deterioration & improvement trends</div></div>
+    </div>
+    <hr>
+    <div style="text-align: center; font-size: 0.8rem; color: #2c5a74;"><i class="fas fa-sync-alt"></i> All pages share the same real‑time data. Navigate seamlessly.</div>
+</div>
+
+<script>
+    // ------------------- GLOBAL STORAGE & SYNC ENGINE -------------------
+    let patients = [];
+    let orders = [];
+    let currentPatientId = null;
+    let currentDayIndex = 0;
+    const MASTER_TESTS = ["Sodium (mEq/L)","Potassium (mEq/L)","Creatinine (mg/dL)","Hematocrit (%)","WBC (x10³/µL)"];
+
+    function getTodayDate(){ return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
+    function createEmptyDailyRecord(dateStr){
+        let inv = {};
+        MASTER_TESTS.forEach(t=>inv[t]="");
+        return { date:dateStr,
+            vitals:{ temp:37.5, map:85, hr:95, rr:20, spo2:96, bp:"120/80", cvp:8, rbs:110 },
+            neuro:{ conscious:"conscious", gcsE:4, gcsV:5, gcsM:6, pupils:"PEARL", sedatedOn:"", sedatedDose:"" },
+            hemoStatus:"stable", hemoOn:"",
+            airway:{ type:"spontaneous", ettSize:"", ettDateTime:"", o2Therapy:"Nasal Cannula", fio2:"", peep:"", rr:"", tv:"" },
+            fluid:{ input:1200, output:900, enteral:false, parenteral:false },
+            notes:"",
+            investigations:inv,
+            examination:{ cvs:{ status:"normal", details:"" }, chest:{ status:"normal", details:"" }, abdomen:{ status:"soft", other:"" } },
+            apacheSnapshot:{},
+            pharmacyMeds: [] // additional slot for pharmacy records if needed
+        };
+    }
+
+    function getCurrentPatient(){ return patients.find(p=>p.id===currentPatientId); }
+    function getCurrentDaily(){ let p=getCurrentPatient(); return window.ICUShift ? window.ICUShift.current(p,currentDayIndex) : (p && p.dailyRecords && p.dailyRecords[currentDayIndex] ? p.dailyRecords[currentDayIndex] : null); }
+
+    function saveGlobal(){
+        localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+        localStorage.setItem("ICU_ORDERS", JSON.stringify(orders));
+        localStorage.setItem("ICU_CURRENT_PATIENT", currentPatientId);
+        localStorage.setItem("ICU_CURRENT_DAY", currentDayIndex);
+        updateSelectorsAndHeader();
+    }
+
+    function loadGlobal(){
+        let storedP = localStorage.getItem("ICU_PATIENTS");
+        let storedO = localStorage.getItem("ICU_ORDERS");
+        if(storedP) patients = JSON.parse(storedP);
+        if(storedO) orders = JSON.parse(storedO);
+        let savedP = localStorage.getItem("ICU_CURRENT_PATIENT");
+        let savedD = localStorage.getItem("ICU_CURRENT_DAY");
+        {
+            // Refresh only the clearly labelled fictional demo patient with the expanded deterioration/death teaching timeline.
+            patients = patients.filter(p=>p.id!=="DEMO-ICU-7D-001");
+            orders = orders.filter(o=>!String(o.id||"").startsWith("DEMO-ORD-"));
+            const demoDates = ["2026-10-30","2026-10-31","2026-11-01","2026-11-02","2026-11-03","2026-11-04","2026-11-05"];
+            const demoVitals = [
+                {temp:39.1,map:62,hr:128,rr:32,spo2:88,bp:"88/54",cvp:10,rbs:168},
+                {temp:39.3,map:58,hr:136,rr:34,spo2:86,bp:"82/46",cvp:12,rbs:190},
+                {temp:39.5,map:55,hr:142,rr:36,spo2:84,bp:"78/42",cvp:13,rbs:212},
+                {temp:39.0,map:52,hr:148,rr:38,spo2:82,bp:"74/40",cvp:14,rbs:228},
+                {temp:38.7,map:49,hr:154,rr:40,spo2:80,bp:"68/38",cvp:15,rbs:246},
+                {temp:38.2,map:45,hr:160,rr:42,spo2:78,bp:"62/34",cvp:16,rbs:268},
+                {temp:37.8,map:38,hr:0,rr:0,spo2:0,bp:"0/0",cvp:0,rbs:0}
+            ];
+            const demoNotes = [
+                "Day 1: ICU admission with severe community-acquired pneumonia, septic shock and acute hypoxemic respiratory failure. Initial organ dysfunction: respiratory, cardiovascular, renal and coagulation. Sepsis bundle and organ support documented.",
+                "Day 2: Persistent septic shock; rising lactate and increasing vasopressor requirement. Oxygenation worsening despite ventilatory support. Early warning escalation documented; senior ICU review and repeat ABG/lactate/cultures prompted.",
+                "Day 3: Progressive ARDS and acute kidney injury. Oliguria, rising creatinine, thrombocytopenia and bilirubin. SOFA increased; high-risk NEWS2 alert. Escalated organ support and reassessment documented.",
+                "Day 4: Refractory hypoxemia and vasopressor-dependent shock. Lactate and metabolic acidosis rising; renal function and coagulation deteriorating. Critical deterioration alert; multidisciplinary review and goals-of-care discussion documented.",
+                "Day 5: Multiple organ dysfunction syndrome (respiratory, cardiovascular, renal, hepatic and coagulation). Severe acidosis, persistent hyperlactatemia and oliguria/anuria. APACHE II and SOFA remain markedly elevated; prognosis discussed with family.",
+                "Day 6: Refractory multi-organ failure despite maximal appropriate support. Severe hypoxemia, profound shock, worsening AKI, thrombocytopenia and encephalopathy. Repeated emergency escalation and end-of-life discussion documented.",
+                "Day 7: Further cardiovascular collapse followed by cardiac arrest. Resuscitation outcome documented as unsuccessful; death pronounced by treating team at 06:40. This is a fictional teaching scenario, not a real patient record."
+            ];
+            const demo = {
+                id:"DEMO-ICU-7D-001", name:"Demo Patient — Ahmed Hassan", fileNo:"DEMO-7001",
+                age:65, admitDate:"2026-10-30", shift:"A",
+                diagnosis:"Severe community-acquired pneumonia; septic shock; ARDS; progressive multiple organ dysfunction syndrome",
+                generalCondition:"Progressive septic shock and multiple organ dysfunction syndrome; death on ICU day 7",
+                isDemo:true, demoLabel:"FICTIONAL TRAINING DATA — NOT A REAL PATIENT",
+                dailyRecords: demoDates.map((date,i)=>{
+                    const d=createEmptyDailyRecord(date);
+                    d.vitals=demoVitals[i];
+                    d.neuro={conscious:i<3?"drowsy":(i<6?"unresponsive":"deceased"),gcsE:[3,2,2,1,1,1,1][i],gcsV:[4,3,2,1,1,1,1][i],gcsM:[5,4,3,2,1,1,1][i],gcsTotal:[12,9,7,4,3,3,3][i],pupils:i<4?"sluggish":"fixed",sedatedOn:i>=2?"Sedation documented":""};
+                    d.hemoStatus="refractory-shock";
+                    d.hemoOn="Norepinephrine + vasopressin; escalating support (fictional scenario)";
+                    d.airway={type:"ett",ettSize:"7.5",ettDateTime:date+" 08:00",o2Therapy:"Mechanical ventilation",fio2:String([60,70,80,90,100,100,100][i]),peep:String([8,10,12,14,16,18,0][i]),rr:String([24,28,30,32,34,36,0][i]),tv:"420"};
+                    d.fluid={input:[2200,2400,2600,2800,3000,3200,0][i],output:[900,650,400,250,100,0,0][i],enteral:i<4,parenteral:true};
+                    d.notes=demoNotes[i];
+                    d.examination={cvs:{status:i<2?"tachycardia":"normal",details:i<2?"Tachycardic; perfusion monitored":"Regular rhythm, peripheries warm"},chest:{status:i<3?"bilateral crackles":"improving air entry",details:i<3?"Bilateral basal crackles; pneumonia pattern":"Improving bilateral air entry; residual basal crackles"},abdomen:{status:"soft",other:"No distension; bowel sounds present"}};
+                    d.investigations={
+                        "Platelets (×10³/µL)":String([92,78,61,45,28,18,12][i]),
+                        "Bilirubin (mg/dL)":String([2.4,3.1,4.8,6.5,8.2,10.4,12.8][i]),
+                        "Sodium (mEq/L)":String([134,132,130,128,126,124,122][i]),
+                        "Potassium (mEq/L)":String([4.8,5.2,5.6,6.0,6.4,6.8,7.1][i]),
+                        "Creatinine (mg/dL)":String([1.8,2.4,3.1,3.8,4.6,5.4,6.2][i]),
+                        "Hematocrit (%)":String([38,36,34,32,30,28,25][i]),
+                        "WBC (x10³/µL)":String([19.8,24.2,28.6,31.4,34.8,38.2,42.0][i]),
+                        "Lactate (mmol/L)":String([3.8,5.2,6.8,8.4,10.2,12.6,14.0][i]),
+                        "CRP (mg/L)":String([186,220,268,310,345,380,410][i]),
+                        "Procalcitonin (ng/mL)":String([8.2,14,28,42,58,72,85][i]),
+                        "pH":String([7.29,7.24,7.19,7.14,7.08,6.98,6.90][i]),
+                        "HCO3 (mmol/L)":String([18,16,14,12,10,8,6][i]),
+                        "PaO2 (mmHg)":String([62,58,54,50,46,42,35][i]),
+                        "FiO2 (%)":String([60,70,80,90,100,100,100][i])
+                    };
+                    d.pharmacyMeds=[];
+                    d.apacheSnapshot={demo:true};
+                    const sofaComponents=[
+                        {respiratory:3,coagulation:2,liver:2,cardiovascular:3,cns:1,renal:2},
+                        {respiratory:4,coagulation:2,liver:2,cardiovascular:4,cns:2,renal:3},
+                        {respiratory:4,coagulation:3,liver:3,cardiovascular:4,cns:3,renal:3},
+                        {respiratory:4,coagulation:3,liver:3,cardiovascular:4,cns:4,renal:4},
+                        {respiratory:4,coagulation:4,liver:4,cardiovascular:4,cns:4,renal:4},
+                        {respiratory:4,coagulation:4,liver:4,cardiovascular:4,cns:4,renal:4},
+                        {respiratory:4,coagulation:4,liver:4,cardiovascular:4,cns:4,renal:4}
+                    ][i];
+                    const sofaTotal=Object.values(sofaComponents).reduce((a,b)=>a+b,0);
+                    d.sofaSnapshot={pf:[155,110,85,65,50,42,35][i],support:1,platelets:[92,78,61,45,28,18,12][i],bili:[2.4,3.1,4.8,6.5,8.2,10.4,12.8][i],map:demoVitals[i].map,dopa:0,epi:0,norepi:[0.16,0.25,0.35,0.5,0.7,1.0,0][i],gcs:[12,9,7,4,3,3,3][i],cr:[2.2,2.4,3.1,3.8,4.6,5.4,6.2][i],uo:[350,250,180,100,50,0,0][i],components:sofaComponents,total:sofaTotal,missing:[],calculatedAt:date+"T08:00:00",assessmentWindow:"Worst documented values over 24 hours (fictional teaching scenario)"};
+                    const apacheScores=[24,30,36,43,50,58,64];
+                    d.apacheSnapshot={demo:true,complete:false,calculatedScore:null,provisionalScore:apacheScores[i],missing:["Training scenario subtotal — verify by recalculating from the APACHE II form"],calculatedAt:date+"T08:30:00",assessmentWindow:"Synthetic educational subtotal only; not a validated APACHE II score or mortality estimate"};
+                    d.apacheClinicalSamples=[{timestamp:date+"T08:00:00",shift:"A",signature:"demo-day-"+i,values:{ap_age:65,ap_temp:demoVitals[i].temp,ap_map:demoVitals[i].map,ap_hr:demoVitals[i].hr,ap_rr:demoVitals[i].rr,ap_pao2:[62,58,54,50,46,42,35][i],ap_ph:[7.29,7.24,7.19,7.14,7.08,6.98,6.90][i],ap_na:[134,132,130,128,126,124,122][i],ap_k:[4.8,5.2,5.6,6,6.4,6.8,7.1][i],ap_cr:[1.8,2.4,3.1,3.8,4.6,5.4,6.2][i],ap_hct:[38,36,34,32,30,28,25][i],ap_wbc:[19.8,24.2,28.6,31.4,34.8,38.2,42][i],ap_gcs:[12,9,7,4,3,3,3][i],oxyType:"paO2",phMethod:"ph",arf:true,chronic:"none"}}];
+                    d.apacheAssessmentHistory=[{timestamp:date+"T08:30:00",score:null,provisionalScore:apacheScores[i],complete:false,missing:["Synthetic teaching subtotal; not validated"],components:{syntheticSubtotal:apacheScores[i]},values:d.apacheClinicalSamples[0].values}];
+                    const news2Totals=[16,19,19,19,19,19,0];
+                    d.news2Snapshot={total:news2Totals[i],provisionalTotal:news2Totals[i],complete:i<6,missing:i<6?[]:["patient deceased; NEWS2 not applicable"],components:{respiratoryRate:3,spo2:3,temperature:2,systolicBP:3,heartRate:3,oxygen:2,consciousness:i<6?3:0},values:{rr:demoVitals[i].rr,spo2:demoVitals[i].spo2,temp:demoVitals[i].temp,sbp:Number(demoVitals[i].bp.split("/")[0]),hr:demoVitals[i].hr},oxygen:"oxygen",consciousness:i<6?"voice":"",scale:"1",calculatedAt:date+"T08:15:00"};
+                    d.earlyWarningHistory=[{timestamp:date+"T08:15:00",tool:"NEWS2",score:news2Totals[i],status:i===6?"Not applicable after death":(news2Totals[i]>=7?"High risk — emergency assessment":"High risk"),alerts:["Escalate to senior ICU clinician","Urgent reassessment of respiratory and cardiovascular failure"]}];
+                    d.organDeteriorationHistory=[{timestamp:date+"T08:30:00",sofa:sofaTotal,organs:sofaComponents,signals:["Respiratory dysfunction","Cardiovascular dysfunction","Renal dysfunction","Coagulation dysfunction","Hepatic dysfunction"].slice(0,Math.min(5,i+2)),alert:i>=3?"CRITICAL — progressive multiple organ dysfunction": "HIGH — evolving organ dysfunction"}];
+                    d.clinicalEvents=[
+                      {time:date+"T08:00:00",type:"Clinical assessment",text:demoNotes[i]},
+                      {time:date+"T08:15:00",type:"Early warning",text:i===6?"Death recorded; NEWS2 no longer applicable":"NEWS2 high-risk alert; urgent escalation and senior review documented"},
+                      {time:date+"T08:30:00",type:"Organ dysfunction",text:"SOFA "+sofaTotal+"/24; APACHE II "+apacheScores[i]+" (synthetic educational trend)"}
+                    ];
+                    if(i===6){d.outcome={status:"deceased",dateTime:date+"T06:40:00",cause:"Refractory septic shock with multiple organ dysfunction syndrome",documentedBy:"Fictional treating team"};d.notes+=" Death recorded at 06:40 in this fictional teaching case; post-death NEWS2 scoring is not applicable.";}
+                    return {date,shifts:{A:d}};
+                })
+            };
+            patients.push(demo);
+            orders.push(
+                {id:"DEMO-ORD-1",patientId:demo.id,date:"2026-10-30",time:"09:00",clinicalSummary:"ICU admission — severe pneumonia with sepsis",doctorOrders:"Sepsis workup; cultures; IV antimicrobial therapy per local protocol; oxygen/ventilatory support; hemodynamic monitoring; fluid balance chart",nursingNotes:"Hourly observations, strict input/output, monitor perfusion and oxygen saturation",doctorSign:"Demo ICU Physician",nurseSign:"Demo ICU Nurse"},
+                {id:"DEMO-ORD-2",patientId:demo.id,date:"2026-11-03",time:"10:00",clinicalSummary:"Refractory septic shock with evolving multiple organ dysfunction",doctorOrders:"Urgent senior ICU reassessment; review ventilation, vasopressor support, ABG, lactate, renal function, electrolytes, coagulation and goals of care per local protocol",nursingNotes:"Continuous monitoring; document escalation, urine output, perfusion and family communication",doctorSign:"Demo ICU Physician",nurseSign:"Demo ICU Nurse"},
+                {id:"DEMO-ORD-3",patientId:demo.id,date:"2026-11-05",time:"06:40",clinicalSummary:"Death recorded in fictional training scenario",doctorOrders:"Post-event documentation and family communication per institutional policy",nursingNotes:"Death documented at 06:40 by fictional treating team",doctorSign:"Demo ICU Physician",nurseSign:"Demo ICU Nurse"}
+            );
+        }
+        if(savedP && patients.some(p=>p.id===savedP)) currentPatientId = savedP;
+        else currentPatientId = patients[0]?.id || null;
+        if(savedD && !isNaN(parseInt(savedD))) currentDayIndex = Math.min(Math.max(0,parseInt(savedD)), Math.max(0,(getCurrentPatient()?.dailyRecords?.length||1)-1));
+        if(!localStorage.getItem("ICU_CURRENT_SHIFT")) localStorage.setItem("ICU_CURRENT_SHIFT", getCurrentPatient()?.shift || "A");
+        else currentDayIndex = 0;
+        updateSelectorsAndHeader();
+    }
+
+    function updateSelectorsAndHeader(){
+        let patSelect = document.getElementById('globalPatientSelect');
+        let daySelect = document.getElementById('globalDaySelect');
+        if(patSelect){
+            patSelect.innerHTML = patients.map(p=>`<option value="${p.id}" ${currentPatientId===p.id?'selected':''}>${p.name} (${p.fileNo||'No MRN'})</option>`).join('');
+        }
+        let patient = getCurrentPatient();
+        if(patient && patient.dailyRecords && daySelect){
+            daySelect.innerHTML = patient.dailyRecords.map((d,idx)=>`<option value="${idx}" ${currentDayIndex===idx?'selected':''}>${d.date}</option>`).join('');
+        } else if(daySelect) daySelect.innerHTML='<option>No days</option>';
+        let daily = getCurrentDaily();
+        document.getElementById('globalPatientName').innerHTML = patient ? `${patient.name}` : "—";
+        document.getElementById('globalDayDisplay').innerHTML = daily ? `${daily.date}` : "—";
+    }
+
+    function addNewPatient(){
+        let newId = Date.now().toString();
+        let newPatient = { id:newId, name:"New Patient", fileNo:"", admitDate:new Date().toISOString().slice(0,10), shift:"A", diagnosis:"", generalCondition:"", dailyRecords:[createEmptyDailyRecord(getTodayDate())] };
+        newPatient.dailyRecords[0].pharmacyMeds = [];
+        patients.push(newPatient);
+        currentPatientId = newId;
+        currentDayIndex = 0;
+        saveGlobal();
+        alert("New patient created. You can now enter data in modules.");
+    }
+    function addNewDay(){
+        let p = getCurrentPatient();
+        if(!p) return alert("Select patient first");
+        let newDate = getTodayDate();
+        if(p.dailyRecords.some(d=>d.date===newDate)) { alert("Already exists"); return; }
+        let freshRecord = createEmptyDailyRecord(newDate);
+        freshRecord.pharmacyMeds = [];
+        p.dailyRecords.push(freshRecord);
+        currentDayIndex = p.dailyRecords.length-1;
+        saveGlobal();
+        alert("New day added");
+    }
+    // events
+    document.getElementById('globalPatientSelect')?.addEventListener('change',(e)=>{ currentPatientId=e.target.value; currentDayIndex=0; saveGlobal(); });
+    document.getElementById('globalDaySelect')?.addEventListener('change',(e)=>{ currentDayIndex=parseInt(e.target.value); saveGlobal(); });
+    document.getElementById('newPatientBtn')?.addEventListener('click',addNewPatient);
+    document.getElementById('addDayBtn')?.addEventListener('click',addNewDay);
+    // navigation
+    document.querySelectorAll('.module-card').forEach(card=>{
+        card.addEventListener('click',()=>{
+            let page = card.getAttribute('data-page');
+            if(page) window.location.href = page;
+        });
+    });
+
+    // Expose global API for other pages (including investigation & pharmacy)
+    window.ICUHub = {
+        getPatients: ()=>patients,
+        getOrders: ()=>orders,
+        getCurrentPatientId: ()=>currentPatientId,
+        getCurrentDayIndex: ()=>currentDayIndex,
+        setCurrentPatientDay: (pid,dayIdx)=>{ currentPatientId=pid; currentDayIndex=dayIdx; saveGlobal(); },
+        updateData: (newPatients, newOrders)=>{ if(newPatients) patients=newPatients; if(newOrders) orders=newOrders; saveGlobal(); },
+        getMasterTests: ()=>[...MASTER_TESTS],
+        addMasterTest: (t)=>{ if(!MASTER_TESTS.includes(t)) MASTER_TESTS.push(t); saveGlobal(); },
+        getCurrentDaily: ()=>getCurrentDaily(),
+        getCurrentPatient: ()=>getCurrentPatient(),
+        saveGlobal: ()=>saveGlobal(),
+        // Pharmacy specific helpers for easy integration (preserve medication logs)
+        getPharmacyMedsForCurrentDay: ()=>{
+            let daily = getCurrentDaily();
+            if(!daily) return [];
+            if(!daily.pharmacyMeds) daily.pharmacyMeds = [];
+            return daily.pharmacyMeds;
+        },
+        setPharmacyMedsForCurrentDay: (medsArray)=>{
+            let daily = getCurrentDaily();
+            if(daily) {
+                daily.pharmacyMeds = medsArray || [];
+                saveGlobal();
+            }
+        },
+        addPharmacyMed: (medItem)=>{
+            let daily = getCurrentDaily();
+            if(daily){
+                if(!daily.pharmacyMeds) daily.pharmacyMeds = [];
+                daily.pharmacyMeds.push(medItem);
+                saveGlobal();
+            }
+        }
+    };
+    window.ICUStorageReady.then(loadGlobal);
+</script>
+</body>
+</html>

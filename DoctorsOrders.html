@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ICU Nexus | Complete Doctor's Orders Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 24px;
+            color: #1a2c3e;
+        }
+        .page-container { max-width: 1600px; margin: 0 auto; }
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 28px;
+            padding: 18px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 60px;
+            padding: 8px 20px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.35); }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eef3fc;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c9cd4;
+            padding-left: 14px;
+        }
+        .context-info {
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.8rem;
+        }
+        .form-grid { display: flex; flex-direction: column; gap: 20px; }
+        .row-2, .row-3, .row-4 { display: flex; flex-wrap: wrap; gap: 20px; }
+        .field-group { flex: 1; min-width: 180px; position: relative; }
+        label {
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #1f6e8c;
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            background: white;
+        }
+        input:focus, select:focus, textarea:focus { border-color: #2c9cd4; outline: none; box-shadow: 0 0 0 3px rgba(44,156,212,0.1); }
+        input:disabled { background: #f5f7fa; }
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(31,110,140,0.3); }
+        .btn-outline { background: transparent; border: 1px solid #cbdde9; color: #1f6e8c; }
+        .btn-outline:hover { background: #eef3fc; transform: none; }
+        .btn-warning { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .btn-success { background: linear-gradient(135deg, #27ae60, #229954); }
+        .btn-info { background: linear-gradient(135deg, #2980b9, #1f618d); }
+        .btn-danger-outline { background: transparent; border: 1px solid #c0392b; color: #c0392b; }
+        .btn-danger-outline:hover { background: #fdeaea; }
+        .section-card {
+            background: #fafdff;
+            border-radius: 24px;
+            padding: 18px;
+            margin-top: 8px;
+            border: 1px solid #dde9f2;
+            transition: 0.2s;
+        }
+        .section-card:hover { border-color: #bdd4e4; }
+        .section-title {
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .consult-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            border-top: 1px solid #e2edf5;
+            padding-top: 16px;
+        }
+        .consult-preview {
+            background: #eef3fc;
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 0.75rem;
+            border-left: 4px solid #e67e22;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .orders-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .orders-table th {
+            background: linear-gradient(135deg, #eef5fa, #e8f0f8);
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 700;
+            color: #135d7a;
+            font-size: 0.7rem;
+            border-bottom: 2px solid #d3e3ef;
+        }
+        .orders-table td { padding: 10px 8px; border-bottom: 1px solid #eef2f8; vertical-align: top; font-size: 0.75rem; }
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2edf5;
+            border-radius: 60px;
+            padding: 6px 18px;
+            margin-bottom: 16px;
+        }
+        .search-box input { border: none; padding: 8px 0; background: transparent; font-size: 0.8rem; }
+        .delete-order { background: none; border: none; color: #c0392b; cursor: pointer; font-size: 1rem; padding: 4px 8px; transition: 0.1s; }
+        .delete-order:hover { color: #e74c3c; transform: scale(1.05); }
+        .empty-row td { text-align: center; padding: 40px; color: #8aaec0; }
+        .action-bar { display: flex; justify-content: flex-end; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+        .sync-badge { background: #e8f0fe; border-radius: 60px; padding: 8px 16px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 8px; color: #1f6e8c; }
+        .signature-badge { background: #e8f5e9; border-radius: 20px; padding: 4px 12px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; color: #2e7d32; }
+        .timestamp-display { background: #eef2fa; border-radius: 16px; padding: 10px 16px; font-size: 0.85rem; text-align: center; font-family: monospace; font-weight: 600; }
+        .autocomplete-list {
+            position: absolute;
+            background: white;
+            border: 1px solid #cbdde9;
+            border-radius: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .autocomplete-list div { padding: 8px 14px; cursor: pointer; font-size: 0.8rem; }
+        .autocomplete-list div:hover { background: #eef3fc; }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .signature-modal {
+            background: white;
+            border-radius: 32px;
+            max-width: 450px;
+            width: 90%;
+            padding: 28px;
+            text-align: center;
+        }
+        .badge-order-type { font-size: 0.65rem; background: #e2edf5; border-radius: 30px; padding: 2px 10px; display: inline-block; margin-bottom: 4px; }
+        @media (max-width: 900px) { .orders-table th, .orders-table td { font-size: 0.65rem; padding: 6px 4px; } .card { padding: 18px; } }
+        @media print { .module-header, .back-btn, .action-bar, .search-box, .consult-actions, button, .context-info .sync-badge { display: none; } }
+    </style>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-prescription" style="font-size: 1.6rem;"></i> <strong style="font-size: 1.4rem;">Complete Doctor's Orders</strong><br><span style="font-size: 0.7rem;">Auto-Timestamp | Digital Signature | Smart Suggestions | Consults via SMS/WhatsApp/Call</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="context-info">
+        <span><i class="fas fa-user-circle"></i> <span id="displayPatientName">—</span> (MRN: <span id="displayMRN">—</span>)</span>
+        <span><i class="fas fa-calendar-day"></i> Day: <span id="displayDayDate">—</span></span>
+        <span><i class="fas fa-chart-line"></i> Shift: <span id="displayShift">—</span></span>
+        <span class="sync-badge"><i class="fas fa-sync-alt"></i> Auto-sync → Lab & Pharmacy</span>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-plus-circle"></i> New Order (All sections optional)</div>
+        <div class="timestamp-display" style="margin-bottom: 20px;">
+            <i class="fas fa-clock"></i> Order Timestamp: <strong id="liveDateTime"></strong> (auto-recorded)
+        </div>
+
+        <div class="form-grid">
+            <!-- Clinical Summary -->
+            <div class="field-group"><label><i class="fas fa-notes-medical"></i> Clinical Summary / History</label><textarea id="orderClinicalSummary" rows="2" placeholder="Brief history, reason for admission, relevant findings..."></textarea></div>
+
+            <!-- CONSTANTS -->
+            <div class="section-card"><div class="section-title"><i class="fas fa-heartbeat"></i> 📈 Constants & Monitoring</div>
+                <div class="row-3"><div class="field-group"><label>Parameter</label><select id="constParam"><option value="">Select</option><option>BP every</option><option>HR every</option><option>RR every</option><option>Temp every</option><option>SpO2 every</option><option>CVP monitoring</option><option>Hourly urine output</option><option>GCS neuro obs</option></select></div>
+                <div class="field-group"><label>Frequency</label><input type="text" id="constFreq" placeholder="15min, 1h, 4h"></div>
+                <div class="field-group"><label>Target / Alert</label><input type="text" id="constTarget" placeholder="MAP >65, SBP <160"></div></div>
+                <div class="field-group"><label>Instructions</label><textarea id="constInstructions" rows="1" placeholder="Positioning, specific device"></textarea></div>
+            </div>
+
+            <!-- INVESTIGATIONS with Autosuggest -->
+            <div class="section-card"><div class="section-title"><i class="fas fa-flask"></i> 🔬 Investigations (Lab / Imaging)</div>
+                <div class="row-3"><div class="field-group" style="position:relative"><label>Test Name</label><input type="text" id="invTestName" placeholder="CBC, LFT, CXR, ABG..." autocomplete="off"><div id="invSuggestions" class="autocomplete-list"></div></div>
+                <div class="field-group"><label>Specimen / Modality</label><input type="text" id="invSpecimen" placeholder="Blood, Urine, X-ray"></div>
+                <div class="field-group"><label>Priority</label><select id="invPriority"><option>Routine</option><option>STAT (Urgent)</option><option>ASAP</option><option>Morning labs</option></select></div></div>
+                <div class="field-group"><label>Clinical Notes</label><textarea id="invNotes" rows="1" placeholder="Indication for test"></textarea></div>
+            </div>
+
+            <!-- PROCEDURES -->
+            <div class="section-card"><div class="section-title"><i class="fas fa-procedures"></i> 🏥 Procedures & Interventions</div>
+                <div class="row-3"><div class="field-group"><label>Procedure Name</label><input type="text" id="procName" placeholder="Central line, Chest tube, Paracentesis"></div>
+                <div class="field-group"><label>Site / Approach</label><input type="text" id="procSite" placeholder="Right IJ, Left chest"></div>
+                <div class="field-group"><label>Consent</label><select id="procConsent"><option>Informed consent obtained</option><option>Emergency - no consent</option><option>To be discussed</option></select></div></div>
+                <div class="field-group"><label>Precautions</label><textarea id="procNotes" rows="1" placeholder="Bleeding risk, antibiotic prophylaxis"></textarea></div>
+            </div>
+
+            <!-- MEDICATIONS with Autosuggest -->
+            <div class="section-card"><div class="section-title"><i class="fas fa-capsules"></i> 💊 Medication Order</div>
+                <div class="row-3"><div class="field-group" style="position:relative"><label>Drug (Generic)</label><input type="text" id="medDrug" placeholder="Paracetamol, Amoxicillin..." autocomplete="off"><div id="drugSuggestions" class="autocomplete-list"></div></div>
+                <div class="field-group"><label>Dose</label><input type="text" id="medDose" placeholder="500 mg, 1 g"></div>
+                <div class="field-group"><label>Frequency</label><select id="medFreq"><option>OD (once daily)</option><option>BD (twice daily)</option><option>TDS (3 times/day)</option><option>QID (4 times/day)</option><option>Every 8h</option><option>Every 6h</option><option>PRN (as needed)</option></select></div></div>
+                <div class="row-3"><div class="field-group"><label>Route</label><select id="medRoute"><option>PO (oral)</option><option>IV (intravenous)</option><option>IM (intramuscular)</option><option>SC (subcutaneous)</option><option>PR (rectal)</option><option>Nebulizer</option></select></div>
+                <div class="field-group"><label>Duration</label><input type="text" id="medDuration" placeholder="5 days, until review"></div>
+                <div class="field-group"><label>Special Instructions</label><input type="text" id="medSpecial" placeholder="After food, max 4g/day"></div></div>
+            </div>
+
+            <!-- MEDICAL CONSULTATION with Communication Actions -->
+            <div class="section-card" style="border-left: 6px solid #e67e22;"><div class="section-title"><i class="fas fa-user-md"></i> 🩺 Medical Consultation / Advice</div>
+                <div class="row-3"><div class="field-group" style="position:relative"><label>Specialty / Consultant</label><input type="text" id="consultSpecialty" placeholder="Cardiology, Neurology, ID, Surgery..." autocomplete="off"><div id="consultSuggestions" class="autocomplete-list"></div></div>
+                <div class="field-group"><label>Consultant Phone</label><input type="tel" id="consultPhone" placeholder="+1234567890 or 05XXXXXXXX"></div>
+                <div class="field-group"><label>Urgency</label><select id="consultUrgency"><option>Routine (48h)</option><option>Urgent (24h)</option><option>STAT (immediate)</option></select></div></div>
+                <div class="row-3"><div class="field-group"><label>Request Mode</label><select id="consultMode"><option>In-person</option><option>Teleconsultation</option><option>Chart review</option></select></div>
+                <div class="field-group"><label>Referring Physician</label><input type="text" id="consultReferring" value="Dr. Nabeel"></div></div>
+                <div class="field-group"><label>Clinical Question / Reason for consult</label><textarea id="consultReason" rows="2" placeholder="e.g., Fever of unknown origin, management of acute stroke, renal replacement therapy advice..."></textarea></div>
+                <div class="field-group"><label>Additional Instructions for Consultant</label><textarea id="consultInstructions" rows="1" placeholder="Please review labs, provide recommendations within 4h"></textarea></div>
+                <div id="consultPreview" class="consult-preview" style="display: none;"></div>
+                <div class="consult-actions"><button id="previewConsultBtn" class="btn-outline"><i class="fas fa-eye"></i> Preview Message</button><button id="sendSmsBtn" class="btn-info"><i class="fas fa-sms"></i> SMS Text</button><button id="sendWhatsAppBtn" class="btn-success"><i class="fab fa-whatsapp"></i> WhatsApp</button><button id="callConsultantBtn" class="btn-warning"><i class="fas fa-phone-alt"></i> Call Consultant</button></div>
+            </div>
+
+            <!-- Nursing Instructions -->
+            <div class="field-group"><label><i class="fas fa-hand-holding-heart"></i> Nursing / General Instructions</label><textarea id="orderNursingNotes" rows="2" placeholder="Vital signs frequency, positioning, input/output monitoring, precautions..."></textarea></div>
+            
+            <!-- Signature & Actions -->
+            <div class="action-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div id="signatureStatus" class="signature-badge"><i class="fas fa-lock"></i> Not Signed — Password required</div>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button id="signBtn" class="btn-outline"><i class="fas fa-signature"></i> Sign Order (Password)</button>
+                    <button id="addOrderBtn" disabled><i class="fas fa-save"></i> Add Complete Order</button>
+                    <button id="clearFormBtn" class="btn-outline"><i class="fas fa-eraser"></i> Clear Form</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Orders Table -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-list-ul"></i> Active Orders (Digitally Signed & Timestamped)</div>
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchOrdersInput" placeholder="Search by drug, test, consult, specialty..."></div>
+        <div style="overflow-x: auto;"><table class="orders-table"><thead><tr><th>Timestamp</th><th>Clinical Summary</th><th>Constants</th><th>Investigations</th><th>Procedures</th><th>Medications</th><th>Consultation</th><th>Signed By</th><th style="width:40px"></th></tr></thead><tbody id="ordersTableBody"><tr class="empty-row"><td colspan="9">No signed orders yet. Complete the form, sign with password, and add your order.</tbody></table></div>
+        <div class="action-bar"><button id="exportPdfBtn" class="btn-outline"><i class="fas fa-file-pdf"></i> Export PDF</button><button id="printBtn" class="btn-outline"><i class="fas fa-print"></i> Print</button><button id="deleteAllBtn" class="btn-outline btn-danger-outline"><i class="fas fa-trash-alt"></i> Delete All Orders</button></div>
+    </div>
+</div>
+
+<!-- Signature Modal -->
+<div id="signatureModal" class="modal-overlay"><div class="signature-modal"><i class="fas fa-user-md" style="font-size:48px;color:#134e6b;"></i><h3>Demo Order Acknowledgement</h3><p>Enter a display name to continue the demonstration. This is not authentication or a legally valid digital signature.</p><input type="text" id="demoSignerName" placeholder="Demo clinician name" autocomplete="off" maxlength="80"><p style="font-size:0.75rem;color:#9b5b00;margin-top:8px;">DEMO ONLY — no identity verification, password protection, or cryptographic signing is performed.</p><div class="modal-buttons" style="display:flex; gap:12px; justify-content:center; margin-top:16px;"><button id="confirmSignBtn" style="background:#1f6e8c;">Confirm Demo Acknowledgement</button><button id="cancelSignBtn" class="btn-outline">Cancel</button></div></div></div>
+
+<script>
+    // ==================== FULL DOCTOR'S ORDERS SUITE ====================
+    let ordersList = [], currentPatientId = null, currentPatient = null, isSigned = false, currentSignatureName = null;
+    
+    // Live timestamp update
+    function updateLiveTimestamp() { const now = new Date(); document.getElementById('liveDateTime').innerText = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+    updateLiveTimestamp(); setInterval(updateLiveTimestamp, 1000);
+    
+    // Suggestion Databases
+    const drugDatabase = ["Paracetamol","Amoxicillin","Azithromycin","Ciprofloxacin","Levofloxacin","Metronidazole","Clindamycin","Vancomycin","Meropenem","Piperacillin/Tazobactam","Ceftriaxone","Cefotaxime","Cefepime","Gentamicin","Amikacin","Doxycycline","Furosemide","Spironolactone","Metoprolol","Amlodipine","Lisinopril","Losartan","Atorvastatin","Aspirin","Clopidogrel","Warfarin","Apixaban","Rivaroxaban","Enoxaparin","Heparin","Insulin Glargine","Metformin","Prednisolone","Dexamethasone","Omeprazole","Pantoprazole","Ondansetron","Morphine","Fentanyl","Propofol","Midazolam","Noradrenaline","Dobutamine","Vasopressin"];
+    const investigationDatabase = ["CBC (Complete Blood Count)","Blood Culture","Urine Culture","Sputum Culture","LFT (Liver Function Test)","RFT (Renal Function Test)","CRP","Procalcitonin","ABG (Arterial Blood Gas)","Serum Electrolytes","Coagulation Profile (INR/PT/PTT)","Troponin I","BNP / NT-proBNP","D-Dimer","Ferritin","LDH","Amylase","Lipase","TSH","Free T4","Chest X-ray","CT Brain","CT Abdomen/Pelvis","CT Chest","MRI Brain","Ultrasound Abdomen","Echocardiogram (TTE/TEE)","ECG","EEG","Bronchoscopy","Lumbar puncture"];
+    const consultationDatabase = ["Cardiology","Neurology","Neurosurgery","Nephrology","Gastroenterology","Pulmonology","Infectious Diseases","Hematology","Oncology","Endocrinology","Rheumatology","Psychiatry","General Surgery","Vascular Surgery","Orthopedics","Urology","Critical Care","Radiology","Pathology","Palliative Care","Physical Therapy","Respiratory Therapy"];
+    
+    function getPatients() { return JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]"); }
+    function getCurrentPatientId() { let id = localStorage.getItem("ICU_CURRENT_PATIENT"); if(!id){ let pts=getPatients(); if(pts.length) id=pts[0].id; } return id; }
+    function getOrders() { return JSON.parse(localStorage.getItem("ICU_ORDERS") || "[]"); }
+    function saveOrders(orders) { localStorage.setItem("ICU_ORDERS", JSON.stringify(orders)); ordersList=orders; window.dispatchEvent(new StorageEvent('storage',{key:'ICU_ORDERS'})); }
+    
+    function loadContext() {
+        currentPatientId = getCurrentPatientId();
+        let patients = getPatients();
+        currentPatient = patients.find(p=>p.id===currentPatientId);
+        let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY")||"0");
+        let daily = (currentPatient && currentPatient.dailyRecords && currentPatient.dailyRecords[dayIdx]) ? (window.ICUShift ? window.ICUShift.current(currentPatient,dayIdx) : currentPatient.dailyRecords[dayIdx]) : null;
+        document.getElementById('displayPatientName').innerText = currentPatient?.name || "No Patient";
+        document.getElementById('displayMRN').innerText = currentPatient?.fileNo || "—";
+        document.getElementById('displayDayDate').innerText = daily?.date || "—";
+        document.getElementById('displayShift').innerText = currentPatient?.shift==='A'?'Morning':(currentPatient?.shift==='B'?'Evening':'Night');
+        let allOrders = getOrders();
+        ordersList = allOrders.filter(o=>o.patientId===currentPatientId);
+        ordersList.sort((a,b)=>new Date(b.timestamp||0)-new Date(a.timestamp||0));
+        renderOrdersTable();
+    }
+    
+    function renderOrdersTable() {
+        let tbody = document.getElementById('ordersTableBody');
+        let query = document.getElementById('searchOrdersInput')?.value.toLowerCase() || '';
+        let filtered = ordersList.filter(o=>JSON.stringify(o).toLowerCase().includes(query));
+        if(filtered.length===0){ tbody.innerHTML='<tr class="empty-row"><td colspan="9">No orders. Sign and add your first order.</tr>'; return; }
+        tbody.innerHTML='';
+        filtered.forEach(order=>{
+            let row=tbody.insertRow();
+            row.insertCell(0).innerHTML = `<strong>${escapeHtml(order.dateTimeStr||order.date+' '+order.time)}</strong>`;
+            row.insertCell(1).innerHTML = `<div style="max-width:180px;">${escapeHtml(order.clinicalSummary||'—')}</div>`;
+            row.insertCell(2).innerHTML = order.constants?.param ? `${escapeHtml(order.constants.param)} ${escapeHtml(order.constants.freq||'')}` : '—';
+            row.insertCell(3).innerHTML = order.investigation?.test ? `<span class="badge-order-type">${escapeHtml(order.investigation.test)}</span><br>${escapeHtml(order.investigation.priority||'')}` : '—';
+            row.insertCell(4).innerHTML = order.procedure?.name ? escapeHtml(order.procedure.name) : '—';
+            row.insertCell(5).innerHTML = order.medication?.drug ? `${escapeHtml(order.medication.drug)} ${escapeHtml(order.medication.dose||'')}<br><small>${escapeHtml(order.medication.freq||'')}</small>` : '—';
+            row.insertCell(6).innerHTML = order.consultation?.specialty ? `<i class="fas fa-stethoscope"></i> ${escapeHtml(order.consultation.specialty)}<br><small>${order.consultation.notifiedVia||'Not notified'}</small>` : '—';
+            row.insertCell(7).innerHTML = `<i class="fas fa-signature"></i> ${escapeHtml(order.signedBy)}`;
+            let delBtn = document.createElement('button'); delBtn.className='delete-order'; delBtn.innerHTML='<i class="fas fa-trash-alt"></i>'; delBtn.onclick=()=>deleteOrder(order.id);
+            row.insertCell(8).appendChild(delBtn);
+        });
+    }
+    
+    // Consultation Message Builder
+    function buildConsultationMessage() {
+        const specialty = document.getElementById('consultSpecialty').value.trim() || 'Consultation requested';
+        const urgency = document.getElementById('consultUrgency').value;
+        const mode = document.getElementById('consultMode').value;
+        const reason = document.getElementById('consultReason').value.trim();
+        const instructions = document.getElementById('consultInstructions').value.trim();
+        const referring = document.getElementById('consultReferring').value.trim() || "ICU Team";
+        const patientName = currentPatient?.name || "Unknown Patient";
+        const mrn = currentPatient?.fileNo || "N/A";
+        return `🏥 ICU CONSULTATION REQUEST\nPatient: ${patientName} (MRN: ${mrn})\nSpecialty: ${specialty}\nUrgency: ${urgency}\nMode: ${mode}\nRequesting: ${referring}\n\n📝 Clinical Question:\n${reason || 'Not specified'}\n\n📋 Instructions:\n${instructions || 'Please provide recommendations'}\n\n--- ICU Nexus Auto-generated ---`;
+    }
+    
+    function previewMessage() { const msg = buildConsultationMessage(); document.getElementById('consultPreview').innerHTML = `<i class="fas fa-envelope"></i> <strong>Message Preview:</strong><br><pre style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(msg)}</pre>`; document.getElementById('consultPreview').style.display = 'block'; showToast("Preview ready"); }
+    function sendSms() { const phone = document.getElementById('consultPhone').value.trim(); if(!phone){ alert("Enter consultant's phone number"); return; } window.open(`sms:${phone}?body=${encodeURIComponent(buildConsultationMessage())}`,'_blank'); showToast(`Opening SMS to ${phone}`); document.getElementById('consultNotifiedVia').value = `SMS to ${phone}`; }
+    function sendWhatsApp() { let phone = document.getElementById('consultPhone').value.trim(); if(!phone){ alert("Enter phone number"); return; } let clean = phone.replace(/[^0-9+]/g,''); if(!clean.startsWith('+')) clean='+'+clean; window.open(`https://wa.me/${clean}?text=${encodeURIComponent(buildConsultationMessage())}`,'_blank'); showToast(`Opening WhatsApp to ${clean}`); document.getElementById('consultNotifiedVia').value = `WhatsApp to ${phone}`; }
+    function makeCall() { const phone = document.getElementById('consultPhone').value.trim(); if(!phone){ alert("Enter phone number to call"); return; } window.open(`tel:${phone}`,'_blank'); showToast(`Calling ${phone}...`); document.getElementById('consultNotifiedViaCall').value = `Call to ${phone}`; }
+    
+    // Demonstration acknowledgement only — NOT authentication or a digital signature.
+    let modal = document.getElementById('signatureModal');
+    function openModal() { document.getElementById('demoSignerName').value=''; modal.classList.add('active'); }
+    function closeModal() { modal.classList.remove('active'); }
+    function confirmSign() {
+        const signer = document.getElementById('demoSignerName').value.trim();
+        if(!signer) { alert('Enter a display name for this demo acknowledgement'); return; }
+        isSigned=true; currentSignatureName=`${signer} (DEMO — NOT VERIFIED)`;
+        document.getElementById('signatureStatus').innerHTML = `<i class="fas fa-exclamation-triangle"></i> Demo acknowledgement by: ${escapeHtml(currentSignatureName)}`;
+        document.getElementById('signatureStatus').style.background = "#fff4df";
+        document.getElementById('addOrderBtn').disabled = false;
+        closeModal();
+        showToast(`Demo acknowledgement recorded: ${signer}`);
+    }
+    
+    function addOrder() {
+        if(!isSigned){ alert('Please complete the demo acknowledgement first'); openModal(); return; }
+        if(!currentPatientId){ alert('No patient selected'); return; }
+        const clinicalSummary = document.getElementById('orderClinicalSummary').value.trim() || "—";
+        const nursingNotes = document.getElementById('orderNursingNotes').value.trim() || "—";
+        const constOrder = document.getElementById('constParam').value ? { param:document.getElementById('constParam').value, freq:document.getElementById('constFreq').value, target:document.getElementById('constTarget').value, instructions:document.getElementById('constInstructions').value } : null;
+        const invOrder = document.getElementById('invTestName').value ? { test:document.getElementById('invTestName').value, specimen:document.getElementById('invSpecimen').value, priority:document.getElementById('invPriority').value, notes:document.getElementById('invNotes').value } : null;
+        const procOrder = document.getElementById('procName').value ? { name:document.getElementById('procName').value, site:document.getElementById('procSite').value, consent:document.getElementById('procConsent').value, prec:document.getElementById('procNotes').value } : null;
+        const medOrder = document.getElementById('medDrug').value ? { drug:document.getElementById('medDrug').value, dose:document.getElementById('medDose').value, freq:document.getElementById('medFreq').value, route:document.getElementById('medRoute').value, duration:document.getElementById('medDuration').value, special:document.getElementById('medSpecial').value } : null;
+        const consultSpecialty = document.getElementById('consultSpecialty').value.trim();
+        let consultation = null;
+        if(consultSpecialty){
+            consultation = { specialty:consultSpecialty, phone:document.getElementById('consultPhone').value.trim(), urgency:document.getElementById('consultUrgency').value, mode:document.getElementById('consultMode').value, reason:document.getElementById('consultReason').value.trim(), instructions:document.getElementById('consultInstructions').value.trim(), referring:document.getElementById('consultReferring').value.trim(), notifiedVia:document.getElementById('consultNotifiedVia')?.value || 'Not notified', messagePreview:buildConsultationMessage() };
+        }
+        if(!constOrder && !invOrder && !procOrder && !medOrder && !consultation && clinicalSummary==="—"){ alert('Please fill at least one order category (Constants, Investigations, Procedures, Medications, or Consultation).'); return; }
+        
+        const now = new Date();
+        const dateTimeStr = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        const newOrder = {
+            id:'ord_'+Date.now()+'_'+Math.random().toString(36).substr(2,8),
+            patientId:currentPatientId,
+            date:now.toLocaleDateString('en-GB'),
+            time:now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+            dateTimeStr:dateTimeStr,
+            timestamp:now.toISOString(),
+            clinicalSummary:clinicalSummary,
+            nursingNotes:nursingNotes,
+            constants:constOrder,
+            investigation:invOrder,
+            procedure:procOrder,
+            medication:medOrder,
+            consultation:consultation,
+            signedBy:currentSignatureName,
+            signatureTimestamp:now.toISOString()
+        };
+        let all = getOrders();
+        all.push(newOrder);
+        saveOrders(all);
+        ordersList = all.filter(o=>o.patientId===currentPatientId);
+        renderOrdersTable();
+        clearForm();
+        showToast(`✅ Order added on ${dateTimeStr} by ${currentSignatureName}`);
+    }
+    
+    function clearForm() {
+        document.getElementById('orderClinicalSummary').value='';
+        document.getElementById('orderNursingNotes').value='';
+        document.getElementById('constParam').value=''; document.getElementById('constFreq').value=''; document.getElementById('constTarget').value=''; document.getElementById('constInstructions').value='';
+        document.getElementById('invTestName').value=''; document.getElementById('invSpecimen').value=''; document.getElementById('invPriority').value='Routine'; document.getElementById('invNotes').value='';
+        document.getElementById('procName').value=''; document.getElementById('procSite').value=''; document.getElementById('procConsent').value='Informed consent obtained'; document.getElementById('procNotes').value='';
+        document.getElementById('medDrug').value=''; document.getElementById('medDose').value=''; document.getElementById('medFreq').value='OD'; document.getElementById('medRoute').value='PO'; document.getElementById('medDuration').value=''; document.getElementById('medSpecial').value='';
+        document.getElementById('consultSpecialty').value=''; document.getElementById('consultPhone').value=''; document.getElementById('consultUrgency').value='Routine (48h)'; document.getElementById('consultMode').value='In-person'; document.getElementById('consultReason').value=''; document.getElementById('consultInstructions').value=''; document.getElementById('consultReferring').value='Dr. Nabeel';
+        document.getElementById('consultPreview').style.display='none';
+        if(document.getElementById('consultNotifiedVia')) document.getElementById('consultNotifiedVia').value='';
+        showToast('Form cleared');
+    }
+    
+    function deleteOrder(id) { if(confirm('Delete this order?')){ let all=getOrders(); saveOrders(all.filter(o=>o.id!==id)); ordersList=ordersList.filter(o=>o.id!==id); renderOrdersTable(); showToast('Order deleted'); } }
+    function deleteAll(){ if(confirm('⚠️ Delete ALL orders for this patient? This cannot be undone.')){ let all=getOrders(); saveOrders(all.filter(o=>o.patientId!==currentPatientId)); ordersList=[]; renderOrdersTable(); showToast('All orders cleared'); } }
+    function exportPDF(){ if(ordersList.length===0){ alert('No orders to export'); return; } let win=window.open('','_blank'); let html=`<!DOCTYPE html><html><head><title>ICU Orders</title><style>body{font-family:Inter;padding:20px;}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h2>ICU Doctor's Orders - ${currentPatient?.name||'Patient'}</h2><p>Generated: ${new Date().toLocaleString()}</p>${generateHtmlTable()}</body></html>`; win.document.write(html); win.document.close(); win.print(); }
+    function generateHtmlTable(){ let rows=''; ordersList.forEach(o=>{ rows+=`<tr><td>${escapeHtml(o.dateTimeStr)}</td><td>${escapeHtml(o.clinicalSummary)}</td><td>${o.medication?.drug||''}</td><td>${o.investigation?.test||''}</td><td>${o.consultation?.specialty||''}</td><td>${escapeHtml(o.signedBy)}</td>`; }); return `<table><tr><th>Timestamp</th><th>Summary</th><th>Medication</th><th>Investigation</th><th>Consultation</th><th>Signed By</th></tr>${rows}</table>`; }
+    function escapeHtml(str){ if(!str) return ''; return String(str).replace(/[&<>]/g, m=> m==='&'?'&amp;': m==='<'?'&lt;':'&gt;'); }
+    function showToast(msg){ let t=document.createElement('div'); t.style.cssText='position:fixed;bottom:20px;right:20px;background:#134e6b;color:white;padding:12px 24px;border-radius:40px;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,0.2);'; t.innerHTML=`<i class="fas fa-check-circle"></i> ${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+    
+    // Autocomplete Setup
+    function setupAutocomplete(inputId, list, containerId) {
+        const input = document.getElementById(inputId);
+        const container = document.getElementById(containerId);
+        if(!input || !container) return;
+        input.addEventListener('input', function(){
+            let val = this.value.toLowerCase();
+            if(val.length<1){ container.style.display='none'; return; }
+            let filtered = list.filter(s=>s.toLowerCase().includes(val));
+            if(filtered.length===0){ container.style.display='none'; return; }
+            container.innerHTML = filtered.slice(0,8).map(s=>`<div>${escapeHtml(s)}</div>`).join('');
+            container.style.display='block';
+            Array.from(container.children).forEach(div=>{ div.addEventListener('click',()=>{ input.value=div.innerText; container.style.display='none'; }); });
+        });
+        document.addEventListener('click',(e)=>{ if(e.target!==input) container.style.display='none'; });
+    }
+    setupAutocomplete('medDrug', drugDatabase, 'drugSuggestions');
+    setupAutocomplete('invTestName', investigationDatabase, 'invSuggestions');
+    setupAutocomplete('consultSpecialty', consultationDatabase, 'consultSuggestions');
+    
+    // Hidden field for notification tracking
+    const hiddenField = document.createElement('input'); hiddenField.type='hidden'; hiddenField.id='consultNotifiedVia';
+    document.getElementById('consultInstructions')?.parentNode.appendChild(hiddenField);
+    const hiddenFieldCall = document.createElement('input'); hiddenFieldCall.type='hidden'; hiddenFieldCall.id='consultNotifiedViaCall';
+    document.body.appendChild(hiddenFieldCall);
+    
+    // Event Listeners
+    document.getElementById('previewConsultBtn')?.addEventListener('click', previewMessage);
+    document.getElementById('sendSmsBtn')?.addEventListener('click', sendSms);
+    document.getElementById('sendWhatsAppBtn')?.addEventListener('click', sendWhatsApp);
+    document.getElementById('callConsultantBtn')?.addEventListener('click', makeCall);
+    document.getElementById('signBtn')?.addEventListener('click', openModal);
+    document.getElementById('confirmSignBtn')?.addEventListener('click', confirmSign);
+    document.getElementById('cancelSignBtn')?.addEventListener('click', closeModal);
+    document.getElementById('addOrderBtn')?.addEventListener('click', addOrder);
+    document.getElementById('clearFormBtn')?.addEventListener('click', clearForm);
+    document.getElementById('exportPdfBtn')?.addEventListener('click', exportPDF);
+    document.getElementById('printBtn')?.addEventListener('click', exportPDF);
+    document.getElementById('deleteAllBtn')?.addEventListener('click', deleteAll);
+    document.getElementById('searchOrdersInput')?.addEventListener('input', ()=>renderOrdersTable());
+    window.addEventListener('storage', (e)=>{ if(['ICU_PATIENTS','ICU_CURRENT_PATIENT','ICU_ORDERS'].includes(e.key)) loadContext(); });
+    window.addEventListener('DOMContentLoaded', ()=>window.ICUStorageReady.then(()=>loadContext()));
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+</script>
+</body>
+</html>

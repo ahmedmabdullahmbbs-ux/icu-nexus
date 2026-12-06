@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ICU Nexus | Complete Clinical Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 16px;
+            color: #1a2c3e;
+            min-height: 100vh;
+        }
+        .page-container { max-width: 1400px; margin: 0 auto; }
+        
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eef3fc;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c9cd4;
+            padding-left: 12px;
+        }
+        
+        .context-info {
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.75rem;
+        }
+        .sync-badge { background: #e8f0fe; border-radius: 40px; padding: 6px 12px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; color: #1f6e8c; }
+        .sepsis-badge {
+            background: #ffebee;
+            color: #c62828;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .score-container {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .score-card {
+            flex: 1;
+            min-width: 180px;
+            background: linear-gradient(135deg, #134e6b, #1f6e8c);
+            color: white;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .score-card:hover { transform: translateY(-2px); }
+        .score-card.low { background: linear-gradient(135deg, #1e8449, #27ae60); }
+        .score-card.medium { background: linear-gradient(135deg, #d35400, #e67e22); }
+        .score-card.high { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .score-value { font-size: 2.5rem; font-weight: 800; }
+        .score-label { font-size: 0.7rem; opacity: 0.9; }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .summary-block {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            border-left: 4px solid #2c9cd4;
+        }
+        .summary-block h4 {
+            color: #134e6b;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #e2edf5;
+            padding-bottom: 8px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 0.5px solid #eef2f8;
+            font-size: 0.8rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .summary-label { font-weight: 600; color: #2c5a74; }
+        .summary-value { color: #1a2c3e; text-align: right; word-break: break-word; max-width: 60%; }
+        
+        .abg-editable {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .abg-input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .abg-field { text-align: center; }
+        .abg-field label { font-size: 0.65rem; font-weight: 600; color: #134e6b; display: block; }
+        .abg-field input {
+            width: 100%;
+            padding: 8px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        .abg-field input:focus { border-color: #2c9cd4; outline: none; }
+        
+        .abg-interpretation {
+            background: #f0f6fc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .interpret-title { font-weight: 700; color: #134e6b; margin-bottom: 12px; font-size: 0.85rem; }
+        .interpret-box { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+        .acidosis { background: #ffebee; color: #c62828; }
+        .alkalosis { background: #e3f2fd; color: #1565c0; }
+        .normal { background: #e8f5e9; color: #2e7d32; }
+        .mixed { background: #f3e5f5; color: #6a1b9a; }
+        .compensated { background: #fff8e1; color: #f57f17; }
+        
+        .sofa-editable {
+            background: #f9fbfe;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .sofa-input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .sofa-field { text-align: center; }
+        .sofa-field label { font-size: 0.65rem; font-weight: 600; color: #134e6b; display: block; }
+        .sofa-field select, .sofa-field input {
+            width: 100%;
+            padding: 8px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 16px;
+            font-size: 0.8rem;
+        }
+        
+        .order-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 1px solid #e2edf5;
+        }
+        .order-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .order-badge {
+            background: #eef2fa;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        .btn-outline { background: transparent; border: 1px solid #cbdde9; color: #1f6e8c; }
+        .btn-success { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .empty-state { text-align: center; padding: 40px 20px; color: #8aaec0; }
+        
+        .full-report {
+            background: #fefefe;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #2c9cd4;
+        }
+        .report-title { font-size: 1.1rem; font-weight: 800; color: #134e6b; text-align: center; margin-bottom: 16px; }
+        
+        @media print {
+            .module-header, .back-btn, .action-bar, .context-info .sync-badge, .abg-input-group button, .sofa-input-group button, .no-print { display: none !important; }
+            .card { break-inside: avoid; page-break-inside: avoid; }
+            body { background: white; }
+            .abg-field input, .sofa-field select { border: none; background: transparent; }
+        }
+        @media (min-width: 768px) {
+            body { padding: 20px; }
+            .card { padding: 24px; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-file-alt" style="font-size: 1.4rem;"></i> <strong>Complete Clinical Report</strong><br><span>Auto-loaded from Investigations | Editable ABG & SOFA</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="context-info">
+        <span><i class="fas fa-user-circle"></i> <span id="displayPatientName">—</span> (MRN: <span id="displayMRN">—</span>)</span>
+        <span><i class="fas fa-calendar-day"></i> Day: <span id="displayDayDate">—</span></span>
+        <span><i class="fas fa-chart-line"></i> Shift: <span id="displayShift">—</span></span>
+        <span id="sepsisIndicator" class="sepsis-badge" style="display:none;"><i class="fas fa-biohazard"></i> Sepsis Alert</span>
+        <span class="sync-badge"><i class="fas fa-sync-alt"></i> Auto-sync from Investigations</span>
+    </div>
+
+    <div id="summaryContent" class="card">
+        <div class="empty-state"><i class="fas fa-spinner fa-pulse"></i> Loading...</div>
+    </div>
+
+    <div class="action-bar no-print">
+        <button id="refreshSummaryBtn" class="btn-outline"><i class="fas fa-sync-alt"></i> Refresh from Investigations</button>
+        <button id="saveEditsBtn" class="btn-success"><i class="fas fa-save"></i> Save to Record</button>
+        <button id="exportPdfBtn" class="btn-outline"><i class="fas fa-file-pdf"></i> Export PDF</button>
+        <button id="printSummaryBtn" class="btn-outline"><i class="fas fa-print"></i> Print</button>
+    </div>
+</div>
+
+<script>
+    // ==================== COMPLETE CLINICAL SUMMARY ====================
+    
+    let editableABG = { ph: 7.4, pco2: 40, paO2: 90, hco3: 24, lactate: 1, sodium: 140, chloride: 103 };
+    let editableSOFA = { respScore: 0, coagScore: 0, liverScore: 0, cvScore: 0, cnsScore: 0, renalScore: 0 };
+    let manualOverride = false;
+    
+    function getPatients() { return JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]"); }
+    function getCurrentPatientId() { 
+        let id = localStorage.getItem("ICU_CURRENT_PATIENT");
+        if (!id) { let pts = getPatients(); if (pts.length) id = pts[0].id; }
+        return id;
+    }
+    function getOrders() { return JSON.parse(localStorage.getItem("ICU_ORDERS") || "[]"); }
+    function getCurrentPatient() { return getPatients().find(p => p.id === getCurrentPatientId()); }
+    function getCurrentDaily() {
+        let patient = getCurrentPatient();
+        let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0");
+        if (patient && patient.dailyRecords && patient.dailyRecords[dayIdx]) return window.ICUShift ? window.ICUShift.current(patient,dayIdx) : patient.dailyRecords[dayIdx];
+        return null;
+    }
+    function getPatientOrders() {
+        let allOrders = getOrders();
+        let patientId = getCurrentPatientId();
+        return allOrders.filter(o => o.patientId === patientId).sort((a,b) => (b.timestamp || b.date || '').localeCompare(a.timestamp || a.date || ''));
+    }
+    
+    // Load auto values from investigations
+    function loadFromInvestigations() {
+        let daily = getCurrentDaily();
+        let investigations = daily?.investigations || {};
+        
+        return {
+            ph: investigations['pH'] || 7.4,
+            pco2: investigations['pCO2 (mmHg)'] || 40,
+            paO2: investigations['pO2 (mmHg)'] || 90,
+            hco3: investigations['HCO3 (mmol/L)'] || 24,
+            lactate: investigations['Lactate (mmol/L)'] || 1,
+            sodium: investigations['Sodium (mEq/L)'] || 140,
+            chloride: investigations['Chloride (mEq/L)'] || 103
+        };
+    }
+    
+    // Calculate SOFA from patient data
+    function calculateSOFAFromData() {
+        let daily = getCurrentDaily();
+        let investigations = daily?.investigations || {};
+        let v = daily?.vitals || {};
+        let neuro = daily?.neuro || {};
+        
+        let respScore = 0;
+        let paO2 = parseFloat(investigations['pO2 (mmHg)']);
+        let fio2 = 21;
+        if (paO2 && fio2) {
+            let ratio = paO2 / (fio2 / 100);
+            if (ratio < 100) respScore = 4;
+            else if (ratio < 200) respScore = 3;
+            else if (ratio < 300) respScore = 2;
+            else if (ratio < 400) respScore = 1;
+        }
+        
+        let coagScore = 0;
+        let platelets = parseFloat(investigations['Platelets (x10³/µL)']);
+        if (!isNaN(platelets)) {
+            if (platelets < 20) coagScore = 4;
+            else if (platelets < 50) coagScore = 3;
+            else if (platelets < 100) coagScore = 2;
+            else if (platelets < 150) coagScore = 1;
+        }
+        
+        let liverScore = 0;
+        let bili = parseFloat(investigations['Total Bilirubin (mg/dL)']);
+        if (!isNaN(bili)) {
+            if (bili > 12) liverScore = 4;
+            else if (bili > 6) liverScore = 3;
+            else if (bili > 2) liverScore = 2;
+            else if (bili > 1.2) liverScore = 1;
+        }
+        
+        let cvScore = 0;
+        let map = parseFloat(v.map) || 0;
+        if (map < 70) cvScore = 3;
+        else if (map < 90) cvScore = 2;
+        else if (map < 100) cvScore = 1;
+        
+        let gcs = (neuro.gcsE || 4) + (neuro.gcsV || 5) + (neuro.gcsM || 6);
+        let cnsScore = 0;
+        if (gcs < 6) cnsScore = 4;
+        else if (gcs < 10) cnsScore = 3;
+        else if (gcs < 13) cnsScore = 2;
+        else if (gcs < 15) cnsScore = 1;
+        
+        let renalScore = 0;
+        let cr = parseFloat(investigations['Creatinine (mg/dL)']);
+        if (!isNaN(cr)) {
+            if (cr > 5.0) renalScore = 4;
+            else if (cr > 3.5) renalScore = 3;
+            else if (cr > 2.0) renalScore = 2;
+            else if (cr > 1.2) renalScore = 1;
+        }
+        
+        return { respScore, coagScore, liverScore, cvScore, cnsScore, renalScore };
+    }
+    
+    function loadData() {
+        let autoABG = loadFromInvestigations();
+        let autoSOFA = calculateSOFAFromData();
+        
+        if (!manualOverride) {
+            editableABG = { ...autoABG };
+            editableSOFA = { ...autoSOFA };
+        }
+        renderSummary();
+    }
+    
+    function saveToRecord() {
+        let daily = getCurrentDaily();
+        if (!daily) { alert("No daily record found"); return; }
+        
+        if (!daily.investigations) daily.investigations = {};
+        daily.investigations['pH'] = editableABG.ph;
+        daily.investigations['pCO2 (mmHg)'] = editableABG.pco2;
+        daily.investigations['pO2 (mmHg)'] = editableABG.paO2;
+        daily.investigations['HCO3 (mmol/L)'] = editableABG.hco3;
+        daily.investigations['Lactate (mmol/L)'] = editableABG.lactate;
+        daily.investigations['Sodium (mEq/L)'] = editableABG.sodium;
+        daily.investigations['Chloride (mEq/L)'] = editableABG.chloride;
+        
+        if (!daily.sofaScore) daily.sofaScore = {};
+        daily.sofaScore = { ...editableSOFA, total: editableSOFA.respScore + editableSOFA.coagScore + editableSOFA.liverScore + editableSOFA.cvScore + editableSOFA.cnsScore + editableSOFA.renalScore, updatedAt: new Date().toISOString() };
+        
+        let patients = getPatients();
+        let patient = patients.find(p => p.id === getCurrentPatientId());
+        if (patient && patient.dailyRecords) {
+            let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0");
+            if(window.ICUShift) window.ICUShift.set(patient,dayIdx,window.ICUShift.active(),daily); else patient.dailyRecords[dayIdx] = daily;
+            localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+            showNotification("Saved to patient record", "success");
+        }
+    }
+    
+    function refreshFromInvestigations() {
+        manualOverride = false;
+        loadData();
+        showNotification("Refreshed from Investigations", "info");
+    }
+    
+    // ABG Calculations
+    function calculateAnionGap(na, cl, hco3) {
+        let naVal = parseFloat(na), clVal = parseFloat(cl), hco3Val = parseFloat(hco3);
+        if (isNaN(naVal) || isNaN(clVal) || isNaN(hco3Val)) return null;
+        return naVal - (clVal + hco3Val);
+    }
+    
+    function getABGInterpretation(ph, pco2, hco3, na, cl) {
+        let phVal = parseFloat(ph), pco2Val = parseFloat(pco2), hco3Val = parseFloat(hco3);
+        if (isNaN(phVal)) return { primary: "Insufficient data", statusClass: "normal", anionGap: null };
+        
+        let anionGap = calculateAnionGap(na, cl, hco3Val);
+        let primaryDisorder = "", statusClass = "";
+        
+        if (phVal < 7.35) {
+            if (pco2Val > 45) primaryDisorder = "Respiratory Acidosis";
+            else if (hco3Val < 22) primaryDisorder = "Metabolic Acidosis";
+            else primaryDisorder = "Mixed Acidosis";
+            statusClass = "acidosis";
+        } else if (phVal > 7.45) {
+            if (pco2Val < 35) primaryDisorder = "Respiratory Alkalosis";
+            else if (hco3Val > 26) primaryDisorder = "Metabolic Alkalosis";
+            else primaryDisorder = "Mixed Alkalosis";
+            statusClass = "alkalosis";
+        } else {
+            if (pco2Val > 45 && hco3Val > 26) primaryDisorder = "Compensated Respiratory Acidosis";
+            else if (pco2Val < 35 && hco3Val < 22) primaryDisorder = "Compensated Respiratory Alkalosis";
+            else if (hco3Val < 22) primaryDisorder = "Compensated Metabolic Acidosis";
+            else if (hco3Val > 26) primaryDisorder = "Compensated Metabolic Alkalosis";
+            else primaryDisorder = "Normal ABG";
+            statusClass = "normal";
+        }
+        
+        let compensation = "";
+        if (phVal < 7.35 && hco3Val < 22) {
+            let expectedPCO2 = (1.5 * hco3Val) + 8;
+            if (Math.abs(pco2Val - expectedPCO2) <= 5) compensation = "Fully compensated";
+            else compensation = "Partially compensated";
+        } else if (phVal < 7.35 && pco2Val > 45) {
+            let expectedHCO3 = 24 + 0.1 * (pco2Val - 40);
+            if (Math.abs(hco3Val - expectedHCO3) <= 4) compensation = "Acute (compensated)";
+            else compensation = "Acute (uncompensated)";
+        }
+        
+        let anionGapInterpretation = "";
+        if (anionGap !== null) {
+            if (anionGap > 12) anionGapInterpretation = `High anion gap metabolic acidosis (AG = ${anionGap.toFixed(1)})`;
+            else anionGapInterpretation = `Normal anion gap (AG = ${anionGap.toFixed(1)})`;
+        }
+        
+        return { primary: primaryDisorder, statusClass, anionGap, anionGapInterpretation, compensation };
+    }
+    
+    function updateABG() {
+        editableABG = {
+            ph: parseFloat(document.getElementById('edit_ph')?.value) || editableABG.ph,
+            pco2: parseFloat(document.getElementById('edit_pco2')?.value) || editableABG.pco2,
+            paO2: parseFloat(document.getElementById('edit_pao2')?.value) || editableABG.paO2,
+            hco3: parseFloat(document.getElementById('edit_hco3')?.value) || editableABG.hco3,
+            lactate: parseFloat(document.getElementById('edit_lactate')?.value) || editableABG.lactate,
+            sodium: parseFloat(document.getElementById('edit_sodium')?.value) || editableABG.sodium,
+            chloride: parseFloat(document.getElementById('edit_chloride')?.value) || editableABG.chloride
+        };
+        manualOverride = true;
+        renderSummary();
+    }
+    
+    function updateSOFA() {
+        editableSOFA = {
+            respScore: parseInt(document.getElementById('sofa_resp')?.value) || 0,
+            coagScore: parseInt(document.getElementById('sofa_coag')?.value) || 0,
+            liverScore: parseInt(document.getElementById('sofa_liver')?.value) || 0,
+            cvScore: parseInt(document.getElementById('sofa_cv')?.value) || 0,
+            cnsScore: parseInt(document.getElementById('sofa_cns')?.value) || 0,
+            renalScore: parseInt(document.getElementById('sofa_renal')?.value) || 0
+        };
+        manualOverride = true;
+        renderSummary();
+    }
+    
+    function renderOrderDetails(order) {
+        let details = [];
+        if (order.medication?.drug) details.push(`💊 ${order.medication.drug} ${order.medication.dose || ''} ${order.medication.freq || ''}`);
+        if (order.investigation?.test) details.push(`🔬 ${order.investigation.test} (${order.investigation.priority || 'Routine'})`);
+        if (order.procedure?.name) details.push(`🏥 ${order.procedure.name}`);
+        if (order.consultation?.specialty) details.push(`🩺 Consult: ${order.consultation.specialty}`);
+        if (order.clinicalSummary && order.clinicalSummary !== '—') details.push(`📝 ${order.clinicalSummary.substring(0, 60)}`);
+        return details.length ? details.join(' | ') : 'Order';
+    }
+    
+    function renderSummary() {
+        let patient = getCurrentPatient();
+        let daily = getCurrentDaily();
+        let orders = getPatientOrders();
+        
+        if (!patient || !daily) {
+            document.getElementById('summaryContent').innerHTML = `<div class="empty-state">No patient selected or no daily record found.</div>`;
+            return;
+        }
+        
+        document.getElementById('displayPatientName').innerText = patient.name || "Unnamed";
+        document.getElementById('displayMRN').innerText = patient.fileNo || "—";
+        document.getElementById('displayDayDate').innerText = daily.date || "—";
+        document.getElementById('displayShift').innerText = patient.shift === 'A' ? 'Morning' : (patient.shift === 'B' ? 'Evening' : 'Night');
+        
+        let isSepsis = patient.diagnosis && patient.diagnosis.toLowerCase().includes('sepsis');
+        document.getElementById('sepsisIndicator').style.display = isSepsis ? 'inline-flex' : 'none';
+        
+        let investigations = daily.investigations || {};
+        let v = daily.vitals || {};
+        let neuro = daily.neuro || {};
+        let gcsTotal = (neuro.gcsE || 4) + (neuro.gcsV || 5) + (neuro.gcsM || 6);
+        let apacheSnapshot = daily.apacheSnapshot || {};
+        let apacheScore = apacheSnapshot.complete === true ? apacheSnapshot.calculatedScore : (apacheSnapshot.provisionalScore ?? null);
+        let apacheScoreLabel = apacheSnapshot.complete === true ? 'APACHE II Score' : (apacheScore !== null ? 'APACHE II Initial Subtotal — Incomplete' : 'APACHE II Not calculated');
+        let news2Snapshot = daily.news2Snapshot || {};
+        let news2Display = news2Snapshot.complete === true ? news2Snapshot.total : (news2Snapshot.provisionalTotal ?? null);
+        let news2Label = news2Snapshot.complete === true ? 'NEWS2 Score' : (news2Display !== null ? 'NEWS2 Initial Subtotal — Incomplete' : 'NEWS2 Not calculated');
+        let apacheScoreClass = apacheScore ? (apacheScore < 15 ? "low" : (apacheScore < 25 ? "medium" : "high")) : "";
+        
+        let sofaTotal = editableSOFA.respScore + editableSOFA.coagScore + editableSOFA.liverScore + editableSOFA.cvScore + editableSOFA.cnsScore + editableSOFA.renalScore;
+        let sofaScoreClass = sofaTotal < 6 ? "low" : (sofaTotal < 12 ? "medium" : "high");
+        let abgInterpretation = getABGInterpretation(editableABG.ph, editableABG.pco2, editableABG.hco3, editableABG.sodium, editableABG.chloride);
+        
+        let ordersHtml = orders.length ? orders.map(o => `
+            <div class="order-item">
+                <div class="summary-row" style="border-bottom: none; padding-bottom: 0;">
+                    <span class="summary-label">${escapeHtml(o.dateTimeStr || o.date)}</span>
+                    <span class="summary-value"><strong>${escapeHtml(o.signedBy || 'Unknown')}</strong></span>
+                </div>
+                <div class="order-details">
+                    <span class="order-badge">${escapeHtml(renderOrderDetails(o))}</span>
+                </div>
+            </div>
+        `).join('') : '<div class="empty-state">No signed orders</div>';
+        
+        let html = `
+            <div class="score-container">
+                <div class="score-card ${apacheScoreClass}">
+                    <div class="score-value">${apacheScore !== null ? apacheScore : '—'}</div>
+                    <div class="score-label">${apacheScoreLabel}</div>
+                    <div class="score-label" style="font-size:0.65rem;">${apacheSnapshot.complete === true ? 'Complete score · mortality requires calibrated model' : (apacheScore !== null ? 'Provisional only · no mortality estimate' : '—')}</div>
+                </div>
+                <div class="score-card ${sofaScoreClass}">
+                    <div class="score-value">${sofaTotal}</div>
+                    <div class="score-label">SOFA Score</div>
+                    <div class="score-label" style="font-size:0.65rem;">${isSepsis ? 'Sepsis-related' : 'Organ dysfunction'}</div>
+                </div>
+                <div class="score-card ${news2Display !== null ? (news2Snapshot.complete === true ? (news2Display >= 5 ? 'high' : 'low') : 'medium') : ''}">
+                    <div class="score-value">${news2Display !== null ? news2Display : '—'}</div>
+                    <div class="score-label">${news2Label}</div>
+                    <div class="score-label" style="font-size:0.65rem;">${news2Snapshot.complete === true ? 'Adult early warning' : (news2Display !== null ? 'Provisional — not a risk category' : 'Enter observations in NEWS2')}</div>
+                </div>
+            </div>
+            
+            <div class="summary-grid">
+                <div class="summary-block">
+                    <h4><i class="fas fa-id-card"></i> Patient Identity</h4>
+                    <div class="summary-row"><span class="summary-label">Name:</span><span class="summary-value">${escapeHtml(patient.name)}</span></div>
+                    <div class="summary-row"><span class="summary-label">MRN:</span><span class="summary-value">${escapeHtml(patient.fileNo || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Diagnosis:</span><span class="summary-value">${escapeHtml(patient.diagnosis || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Condition:</span><span class="summary-value">${escapeHtml(patient.generalCondition || '—')}</span></div>
+                </div>
+                <div class="summary-block">
+                    <h4><i class="fas fa-heartbeat"></i> Vital Signs</h4>
+                    <div class="summary-row"><span class="summary-label">Temperature:</span><span class="summary-value">${v.temp || '—'} °C</span></div>
+                    <div class="summary-row"><span class="summary-label">MAP / HR / RR:</span><span class="summary-value">${v.map || '—'} / ${v.hr || '—'} / ${v.rr || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">BP / SpO₂ / GCS:</span><span class="summary-value">${v.bp || '—'} / ${v.spo2 || '—'}% / ${gcsTotal}</span></div>
+                </div>
+                <div class="summary-block">
+                    <h4><i class="fas fa-flask"></i> Key Labs</h4>
+                    <div class="summary-row"><span class="summary-label">Sodium / Potassium:</span><span class="summary-value">${investigations['Sodium (mEq/L)'] || '—'} / ${investigations['Potassium (mEq/L)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">Creatinine / WBC:</span><span class="summary-value">${investigations['Creatinine (mg/dL)'] || '—'} / ${investigations['WBC (x10³/µL)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">Platelets / CRP:</span><span class="summary-value">${investigations['Platelets (x10³/µL)'] || '—'} / ${investigations['CRP (mg/L)'] || '—'}</span></div>
+                </div>
+            </div>
+            
+            <!-- Editable ABG -->
+            <div class="summary-block">
+                <h4><i class="fas fa-edit"></i> Arterial Blood Gas (Editable)</h4>
+                <div class="abg-editable">
+                    <div class="abg-input-group">
+                        <div class="abg-field"><label>pH</label><input type="number" step="0.01" id="edit_ph" value="${editableABG.ph}"></div>
+                        <div class="abg-field"><label>pCO₂</label><input type="number" step="1" id="edit_pco2" value="${editableABG.pco2}"></div>
+                        <div class="abg-field"><label>pO₂</label><input type="number" step="1" id="edit_pao2" value="${editableABG.paO2}"></div>
+                        <div class="abg-field"><label>HCO₃</label><input type="number" step="0.1" id="edit_hco3" value="${editableABG.hco3}"></div>
+                        <div class="abg-field"><label>Lactate</label><input type="number" step="0.1" id="edit_lactate" value="${editableABG.lactate}"></div>
+                        <div class="abg-field"><label>Sodium</label><input type="number" step="1" id="edit_sodium" value="${editableABG.sodium}"></div>
+                        <div class="abg-field"><label>Chloride</label><input type="number" step="1" id="edit_chloride" value="${editableABG.chloride}"></div>
+                    </div>
+                    <button onclick="updateABG()" style="width:100%;">Update ABG Analysis</button>
+                </div>
+                <div class="abg-interpretation">
+                    <div class="interpret-box ${abgInterpretation.statusClass}"><strong>Primary Disorder:</strong> ${abgInterpretation.primary}</div>
+                    ${abgInterpretation.compensation ? `<div class="interpret-box compensated"><strong>Compensation:</strong> ${abgInterpretation.compensation}</div>` : ''}
+                    ${abgInterpretation.anionGap !== null ? `<div class="interpret-box normal"><strong>Anion Gap:</strong> ${abgInterpretation.anionGap.toFixed(1)}<br>${abgInterpretation.anionGapInterpretation}</div>` : ''}
+                    ${editableABG.lactate > 2 ? `<div class="interpret-box acidosis"><strong>⚠️ Hyperlactatemia: ${editableABG.lactate} mmol/L</strong></div>` : ''}
+                </div>
+            </div>
+            
+            <!-- Editable SOFA -->
+            <div class="summary-block">
+                <h4><i class="fas fa-edit"></i> SOFA Score (Editable)</h4>
+                <div class="sofa-editable">
+                    <div class="sofa-input-group">
+                        <div class="sofa-field"><label>Respiration</label><select id="sofa_resp" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.respScore === 0 ? 'selected' : ''}>0: >400</option>
+                            <option value="1" ${editableSOFA.respScore === 1 ? 'selected' : ''}>1: &lt;400</option>
+                            <option value="2" ${editableSOFA.respScore === 2 ? 'selected' : ''}>2: &lt;300</option>
+                            <option value="3" ${editableSOFA.respScore === 3 ? 'selected' : ''}>3: &lt;200</option>
+                            <option value="4" ${editableSOFA.respScore === 4 ? 'selected' : ''}>4: &lt;100</option>
+                        </select></div>
+                        <div class="sofa-field"><label>Coagulation</label><select id="sofa_coag" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.coagScore === 0 ? 'selected' : ''}>0: >150</option>
+                            <option value="1" ${editableSOFA.coagScore === 1 ? 'selected' : ''}>1: &lt;150</option>
+                            <option value="2" ${editableSOFA.coagScore === 2 ? 'selected' : ''}>2: &lt;100</option>
+                            <option value="3" ${editableSOFA.coagScore === 3 ? 'selected' : ''}>3: &lt;50</option>
+                            <option value="4" ${editableSOFA.coagScore === 4 ? 'selected' : ''}>4: &lt;20</option>
+                        </select></div>
+                        <div class="sofa-field"><label>Liver</label><select id="sofa_liver" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.liverScore === 0 ? 'selected' : ''}>0: &lt;1.2</option>
+                            <option value="1" ${editableSOFA.liverScore === 1 ? 'selected' : ''}>1: 1.2-1.9</option>
+                            <option value="2" ${editableSOFA.liverScore === 2 ? 'selected' : ''}>2: 2.0-5.9</option>
+                            <option value="3" ${editableSOFA.liverScore === 3 ? 'selected' : ''}>3: 6.0-11.9</option>
+                            <option value="4" ${editableSOFA.liverScore === 4 ? 'selected' : ''}>4: >12</option>
+                        </select></div>
+                        <div class="sofa-field"><label>Cardiovascular</label><select id="sofa_cv" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.cvScore === 0 ? 'selected' : ''}>0: MAP ≥70</option>
+                            <option value="1" ${editableSOFA.cvScore === 1 ? 'selected' : ''}>1: MAP &lt;70</option>
+                            <option value="2" ${editableSOFA.cvScore === 2 ? 'selected' : ''}>2: Dopamine ≤5</option>
+                            <option value="3" ${editableSOFA.cvScore === 3 ? 'selected' : ''}>3: Dopamine >5</option>
+                            <option value="4" ${editableSOFA.cvScore === 4 ? 'selected' : ''}>4: Dopamine >15</option>
+                        </select></div>
+                        <div class="sofa-field"><label>CNS</label><select id="sofa_cns" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.cnsScore === 0 ? 'selected' : ''}>0: 15</option>
+                            <option value="1" ${editableSOFA.cnsScore === 1 ? 'selected' : ''}>1: 13-14</option>
+                            <option value="2" ${editableSOFA.cnsScore === 2 ? 'selected' : ''}>2: 10-12</option>
+                            <option value="3" ${editableSOFA.cnsScore === 3 ? 'selected' : ''}>3: 6-9</option>
+                            <option value="4" ${editableSOFA.cnsScore === 4 ? 'selected' : ''}>4: &lt;6</option>
+                        </select></div>
+                        <div class="sofa-field"><label>Renal</label><select id="sofa_renal" onchange="updateSOFA()">
+                            <option value="0" ${editableSOFA.renalScore === 0 ? 'selected' : ''}>0: &lt;1.2</option>
+                            <option value="1" ${editableSOFA.renalScore === 1 ? 'selected' : ''}>1: 1.2-1.9</option>
+                            <option value="2" ${editableSOFA.renalScore === 2 ? 'selected' : ''}>2: 2.0-3.4</option>
+                            <option value="3" ${editableSOFA.renalScore === 3 ? 'selected' : ''}>3: 3.5-4.9</option>
+                            <option value="4" ${editableSOFA.renalScore === 4 ? 'selected' : ''}>4: >5.0</option>
+                        </select></div>
+                    </div>
+                    <div style="text-align: center; font-weight: 700;">Total SOFA Score: ${sofaTotal} / 24</div>
+                </div>
+            </div>
+            
+            <!-- Orders Section -->
+            <div class="summary-block">
+                <h4><i class="fas fa-prescription"></i> Doctor's Orders (${orders.length})</h4>
+                <div style="max-height: 300px; overflow-y: auto;">${ordersHtml}</div>
+            </div>
+            
+            <!-- Full Report -->
+            <div class="full-report">
+                <div class="report-title">COMPLETE CLINICAL REPORT</div>
+                <div class="summary-row"><span class="summary-label">Generated:</span><span class="summary-value">${new Date().toLocaleString()}</span></div>
+                <div class="summary-row"><span class="summary-label">Patient:</span><span class="summary-value">${escapeHtml(patient.name)} (${escapeHtml(patient.fileNo || 'No MRN')})</span></div>
+                <div class="summary-row"><span class="summary-label">APACHE II / SOFA:</span><span class="summary-value">${apacheScore !== null ? apacheScore : '—'} / ${sofaTotal}</span></div>
+                <div class="summary-row"><span class="summary-label">ABG:</span><span class="summary-value">${abgInterpretation.primary}</span></div>
+                ${abgInterpretation.anionGap !== null ? `<div class="summary-row"><span class="summary-label">Anion Gap:</span><span class="summary-value">${abgInterpretation.anionGap.toFixed(1)}</span></div>` : ''}
+                <div class="summary-row"><span class="summary-label">Lactate:</span><span class="summary-value">${editableABG.lactate} mmol/L</span></div>
+                <div class="summary-row"><span class="summary-label">Sepsis:</span><span class="summary-value">${isSepsis ? 'ACTIVE' : 'No'}</span></div>
+            </div>
+        `;
+        
+        document.getElementById('summaryContent').innerHTML = html;
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+    }
+    
+    function showNotification(msg, type) {
+        let toast = document.createElement('div');
+        toast.style.cssText = `position:fixed;bottom:20px;right:20px;background:${type === 'success' ? '#27ae60' : '#e67e22'};color:white;padding:12px 24px;border-radius:40px;z-index:1000;`;
+        toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    function exportFullReport() {
+        let element = document.getElementById('summaryContent');
+        let patientName = document.getElementById('displayPatientName').innerText;
+        html2pdf().set({ margin: 0.5, filename: `Clinical_Report_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`, jsPDF: { orientation: 'portrait' } }).from(element).save();
+    }
+    
+    window.updateABG = updateABG;
+    window.updateSOFA = updateSOFA;
+    
+    document.getElementById('refreshSummaryBtn')?.addEventListener('click', refreshFromInvestigations);
+    document.getElementById('saveEditsBtn')?.addEventListener('click', saveToRecord);
+    document.getElementById('exportPdfBtn')?.addEventListener('click', exportFullReport);
+    document.getElementById('printSummaryBtn')?.addEventListener('click', () => window.print());
+    
+    window.addEventListener('storage', () => loadData());
+    window.addEventListener('DOMContentLoaded', () => window.ICUStorageReady.then(loadData));
+</script>
+</body>
+</html>

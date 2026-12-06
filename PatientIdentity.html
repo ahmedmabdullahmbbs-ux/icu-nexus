@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ICU Nexus | Patient Identity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 24px;
+            color: #1a2c3e;
+        }
+        .page-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        /* header */
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 28px;
+            padding: 18px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 60px;
+            padding: 8px 20px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.35); }
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .row-2 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .field-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #1f6e8c;
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 24px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: white;
+        }
+        input:focus, select:focus {
+            border-color: #2c9cd4;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44,156,212,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(31,110,140,0.3); }
+        .action-bar { display: flex; justify-content: flex-end; margin-top: 16px; gap: 16px; }
+        .sync-badge {
+            background: #e8f0fe;
+            border-radius: 60px;
+            padding: 8px 16px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f6e8c;
+        }
+        hr { margin: 16px 0; border-color: #e2edf5; }
+        @media (max-width: 700px) { .card { padding: 20px; } }
+    </style>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-id-card" style="font-size: 1.6rem;"></i> <strong style="font-size: 1.4rem;">Patient Identity</strong><br><span style="font-size: 0.7rem;">Demographics & Clinical Baseline</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="form-grid">
+            <div class="row-2">
+                <div class="field-group">
+                    <label><i class="fas fa-user"></i> Full Name *</label>
+                    <input type="text" id="fullName" placeholder="e.g. Eleanor Chen" autocomplete="off">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-qrcode"></i> MRN / File Number</label>
+                    <input type="text" id="mrn" placeholder="ICU-XXXX">
+                </div>
+            </div>
+            <div class="row-2">
+                <div class="field-group">
+                    <label><i class="fas fa-birthday-cake"></i> Age (years)</label>
+                    <input type="number" id="patientAge" min="0" max="120" step="1" placeholder="Patient age">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-calendar-alt"></i> Admission Date</label>
+                    <input type="date" id="admitDate">
+                </div>
+                <div class="field-group">
+                    <label><i class="fas fa-exchange-alt"></i> Current Shift</label>
+                    <select id="shiftSelect">
+                        <option value="A">Morning (A) 07:00–15:00</option>
+                        <option value="B">Evening (B) 15:00–23:00</option>
+                        <option value="C">Night (C) 23:00–07:00</option>
+                    </select>
+                    <small style="display:block;color:#718096;margin-top:6px">Each shift has its own saved record. When you first open B, it copies A; when you first open C, it copies B. Changes after that remain separate.</small>
+                </div>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-stethoscope"></i> Primary Diagnosis</label>
+                <input type="text" id="diagnosis" placeholder="e.g. Septic shock, Post‑cardiac arrest, Pneumonia">
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-chart-line"></i> General Condition</label>
+                <input type="text" id="generalCondition" placeholder="Stable / Critical / Improving / Deteriorating">
+            </div>
+            <hr>
+            <div class="sync-badge"><i class="fas fa-database"></i> Data is automatically shared with ICU Follow‑up, APACHE II, and Summary modules.</div>
+            <div class="action-bar">
+                <button id="saveIdentityBtn" class="btn-primary"><i class="fas fa-save"></i> Save Identity</button>
+                <button id="refreshBtn" class="btn-primary" style="background:#eef3fc; color:#1f6e8c;"><i class="fas fa-sync-alt"></i> Reload</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background: #f6fafd;">
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;"><i class="fas fa-info-circle" style="color:#2c9cd4;"></i> <strong>Active Patient & Day</strong></div>
+        <div id="currentContext" style="font-size: 0.8rem; color: #2c5a74;">Loading patient context...</div>
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // GLOBAL SYNCHRONISATION with ICU Hub (defined in index.html)
+    // All identity fields are read/write to the shared patient object.
+    // ------------------------------------------------------------------
+    let hub = window.ICUHub;  // exposed by index.html (parent frame / storage)
+    let currentPatient = null;
+    let currentDaily = null;
+
+    function getHub(){
+        if(window.ICUHub) return window.ICUHub;
+        // fallback: attempt to load from localStorage directly (if opened standalone)
+        return {
+            getPatients: ()=>{
+                let p = localStorage.getItem("ICU_PATIENTS");
+                return p ? JSON.parse(p) : [];
+            },
+            getCurrentPatientId: ()=> localStorage.getItem("ICU_CURRENT_PATIENT"),
+            getCurrentDayIndex: ()=> parseInt(localStorage.getItem("ICU_CURRENT_DAY")) || 0,
+            updateData: (newPatients, newOrders)=>{ if(newPatients) localStorage.setItem("ICU_PATIENTS", JSON.stringify(newPatients)); },
+            getCurrentPatient: ()=>{
+                let patients = JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]");
+                let id = localStorage.getItem("ICU_CURRENT_PATIENT");
+                return patients.find(p=>p.id===id) || null;
+            },
+            saveGlobal: ()=>{},
+            getCurrentDaily: ()=>{
+                let patients = JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]");
+                let pid = localStorage.getItem("ICU_CURRENT_PATIENT");
+                let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0");
+                let pat = patients.find(p=>p.id===pid);
+                if(window.ICUShift) return window.ICUShift.current(pat,dayIdx); if(pat && pat.dailyRecords && pat.dailyRecords[dayIdx]) return pat.dailyRecords[dayIdx];
+                return null;
+            }
+        };
+    }
+
+    function initHub(){  hub = getHub(); }
+
+    function loadIdentityIntoForm(){
+        let patient = hub.getCurrentPatient();
+        if(!patient){
+            // try to force reload patients
+            let all = hub.getPatients();
+            let currentId = hub.getCurrentPatientId();
+            patient = all.find(p=>p.id===currentId);
+        }
+        if(patient){
+            currentPatient = patient;
+            document.getElementById('fullName').value = patient.name || "";
+            document.getElementById('mrn').value = patient.fileNo || "";
+            document.getElementById('patientAge').value = patient.age ?? "";
+            document.getElementById('admitDate').value = patient.admitDate || new Date().toISOString().slice(0,10);
+            document.getElementById('shiftSelect').value = patient.shift || "A";
+            if(window.ICUShift) window.ICUShift.setActive(patient.shift || "A");
+            document.getElementById('diagnosis').value = patient.diagnosis || "";
+            document.getElementById('generalCondition').value = patient.generalCondition || "";
+            // update context display
+            let dayIdx = hub.getCurrentDayIndex();
+            let daily = (patient.dailyRecords && patient.dailyRecords[dayIdx]) ? patient.dailyRecords[dayIdx] : null;
+            document.getElementById('currentContext').innerHTML = `<i class="fas fa-user-md"></i> <strong>${patient.name || "Unnamed"}</strong> (MRN: ${patient.fileNo || "—"}) &nbsp;|&nbsp; <i class="fas fa-calendar-day"></i> Active day: ${daily ? daily.date : "—"} &nbsp;|&nbsp; Shift: ${patient.shift==='A'?'Morning':patient.shift==='B'?'Evening':'Night'}`;
+        } else {
+            document.getElementById('currentContext').innerHTML = `<i class="fas fa-exclamation-triangle"></i> No patient selected. Please go to Dashboard and select/create a patient.`;
+        }
+    }
+
+    function saveIdentityToGlobal(){
+        let patientsList = hub.getPatients();
+        let currentId = hub.getCurrentPatientId();
+        let patientIndex = patientsList.findIndex(p => p.id === currentId);
+        if(patientIndex === -1){
+            alert("No active patient selected. Please select a patient from the Dashboard first.");
+            return false;
+        }
+        // update fields
+        patientsList[patientIndex].name = document.getElementById('fullName').value.trim() || "Unnamed";
+        patientsList[patientIndex].fileNo = document.getElementById('mrn').value;
+        const ageValue = document.getElementById('patientAge').value;
+        patientsList[patientIndex].age = ageValue === '' ? null : Number(ageValue);
+        patientsList[patientIndex].admitDate = document.getElementById('admitDate').value;
+        patientsList[patientIndex].shift = document.getElementById('shiftSelect').value;
+        if(window.ICUShift){ window.ICUShift.setActive(patientsList[patientIndex].shift); window.ICUShift.get(patientsList[patientIndex],hub.getCurrentDayIndex(),patientsList[patientIndex].shift,true); }
+        patientsList[patientIndex].diagnosis = document.getElementById('diagnosis').value;
+        patientsList[patientIndex].generalCondition = document.getElementById('generalCondition').value;
+        // write back
+        hub.updateData(patientsList, null);   // preserve orders unchanged
+        if(hub.saveGlobal) hub.saveGlobal();
+
+        alert("Patient identity saved successfully! Data synchronized with all modules.");
+        loadIdentityIntoForm(); // refresh display
+        return true;
+    }
+
+    // Auto-save on field blur? optional but we will use explicit save.
+    document.getElementById('saveIdentityBtn')?.addEventListener('click', (e)=>{
+        e.preventDefault();
+        saveIdentityToGlobal();
+    });
+    document.getElementById('refreshBtn')?.addEventListener('click', ()=>{
+        loadIdentityIntoForm();
+    });
+
+    // load on page ready
+    window.addEventListener('DOMContentLoaded', ()=>{
+        window.ICUStorageReady.then(()=>{ initHub(); loadIdentityIntoForm(); });
+        // if any field change we could auto-sync but we keep explicit save to avoid overwriting
+        // also listen for storage events from other pages
+        window.addEventListener('storage', (event) => {
+            if(event.key === 'ICU_PATIENTS' || event.key === 'ICU_CURRENT_PATIENT' || event.key === 'ICU_CURRENT_DAY'){
+                loadIdentityIntoForm();
+            }
+        });
+    });
+</script>
+</body>
+</html>

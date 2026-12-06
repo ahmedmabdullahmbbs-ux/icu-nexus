@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ICU Nexus | APACHE II Clinical Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 16px;
+            color: #1a2c3e;
+            min-height: 100vh;
+        }
+        .page-container { max-width: 1400px; margin: 0 auto; }
+        
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eef3fc;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c9cd4;
+            padding-left: 12px;
+        }
+        
+        .context-info {
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.75rem;
+        }
+        .sync-badge { background: #e8f0fe; border-radius: 40px; padding: 6px 12px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; color: #1f6e8c; }
+        .sepsis-badge {
+            background: #ffebee;
+            color: #c62828;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        /* Complete Clinical Report - Top Banner */
+        .clinical-report-banner {
+            background: linear-gradient(135deg, #134e6b, #1f6e8c);
+            color: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .clinical-report-banner h2 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+        .clinical-report-banner p {
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+        
+        .score-container {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .score-card {
+            flex: 1;
+            min-width: 180px;
+            background: linear-gradient(135deg, #134e6b, #1f6e8c);
+            color: white;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .score-card:hover { transform: translateY(-2px); }
+        .score-card.low { background: linear-gradient(135deg, #1e8449, #27ae60); }
+        .score-card.medium { background: linear-gradient(135deg, #d35400, #e67e22); }
+        .score-card.high { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .score-value { font-size: 2.5rem; font-weight: 800; }
+        .score-label { font-size: 0.7rem; opacity: 0.9; }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .summary-block {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            border-left: 4px solid #2c9cd4;
+        }
+        .summary-block h4 {
+            color: #134e6b;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #e2edf5;
+            padding-bottom: 8px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 0.5px solid #eef2f8;
+            font-size: 0.8rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .summary-label { font-weight: 600; color: #2c5a74; }
+        .summary-value { color: #1a2c3e; text-align: right; word-break: break-word; max-width: 60%; }
+        
+        .abg-editable {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .abg-input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .abg-field { text-align: center; }
+        .abg-field label { font-size: 0.65rem; font-weight: 600; color: #134e6b; display: block; }
+        .abg-field input {
+            width: 100%;
+            padding: 8px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        .abg-field input:focus { border-color: #2c9cd4; outline: none; }
+        
+        .abg-interpretation {
+            background: #f0f6fc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .interpret-title { font-weight: 700; color: #134e6b; margin-bottom: 12px; font-size: 0.85rem; }
+        .interpret-box { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+        .acidosis { background: #ffebee; color: #c62828; }
+        .alkalosis { background: #e3f2fd; color: #1565c0; }
+        .normal { background: #e8f5e9; color: #2e7d32; }
+        .mixed { background: #f3e5f5; color: #6a1b9a; }
+        .compensated { background: #fff8e1; color: #f57f17; }
+        
+        .sofa-editable {
+            background: #f9fbfe;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .sofa-input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .sofa-field { text-align: center; }
+        .sofa-field label { font-size: 0.65rem; font-weight: 600; color: #134e6b; display: block; }
+        .sofa-field select, .sofa-field input {
+            width: 100%;
+            padding: 8px;
+            border: 1.5px solid #e2edf5;
+            border-radius: 16px;
+            font-size: 0.8rem;
+        }
+        .sofa-meaning {
+            font-size: 0.65rem;
+            color: #5f7f9a;
+            margin-top: 4px;
+        }
+        
+        .order-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 1px solid #e2edf5;
+        }
+        .order-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .order-badge {
+            background: #eef2fa;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        .btn-outline { background: transparent; border: 1px solid #cbdde9; color: #1f6e8c; }
+        .btn-success { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .empty-state { text-align: center; padding: 40px 20px; color: #8aaec0; }
+        
+        .full-report {
+            background: #fefefe;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #2c9cd4;
+        }
+        .report-title { font-size: 1.1rem; font-weight: 800; color: #134e6b; text-align: center; margin-bottom: 16px; }
+        
+        @media print {
+            .module-header, .back-btn, .action-bar, .context-info .sync-badge, .abg-input-group button, .sofa-input-group button, .no-print { display: none !important; }
+            .card { break-inside: avoid; page-break-inside: avoid; }
+            body { background: white; }
+            .abg-field input, .sofa-field select { border: none; background: transparent; }
+        }
+        @media (min-width: 768px) {
+            body { padding: 20px; }
+            .card { padding: 24px; }
+        }
+
+        .apache-editor{background:#fff;border:1px solid #dce8f2;border-radius:20px;padding:18px;margin:0 0 20px;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+        .apache-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+        .apache-field label{display:block;font-size:.72rem;font-weight:700;color:#134e6b;margin-bottom:5px}
+        .apache-field input,.apache-field select{width:100%;padding:10px;border:1px solid #cbd9e6;border-radius:10px;background:white;font-size:.85rem}
+        .apache-field small{display:block;color:#718096;font-size:.62rem;margin-top:3px}
+        .apache-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+        .apache-actions button{border:0;border-radius:10px;padding:11px 16px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}
+        .apache-actions .secondary{background:#607d8b}
+        .apache-result{margin-top:14px;padding:14px;border-radius:12px;background:#e8f5e9;color:#1b5e20;font-weight:700}
+        .apache-warning{background:#fff3e0;color:#8a4b08}
+        .apache-components{font-size:.72rem;line-height:1.9;margin-top:8px;font-weight:500}
+
+    .apache-analytics-table th,.apache-analytics-table td{padding:8px;border-bottom:1px solid #edf2f7;text-align:left}
+#apacheAnalyticsKpis{margin:10px 0}.apache-kpi{background:#f0f6fc;border-radius:12px;padding:10px}
+</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-file-alt" style="font-size: 1.4rem;"></i> <strong>APACHE II — Clinical Analytics</strong><br><span>24-hour worst physiology · score · interpretation · clinical suggestions</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="context-info">
+        <span><i class="fas fa-user-circle"></i> <span id="displayPatientName">—</span> (MRN: <span id="displayMRN">—</span>)</span>
+        <span><i class="fas fa-calendar-day"></i> Day: <span id="displayDayDate">—</span></span>
+        <span><i class="fas fa-chart-line"></i> Shift: <span id="displayShift">—</span></span>
+        <span id="sepsisIndicator" class="sepsis-badge" style="display:none;"><i class="fas fa-biohazard"></i> Sepsis Alert</span>
+        <span class="sync-badge"><i class="fas fa-sync-alt"></i> Auto-sync from Investigations</span>
+    </div>
+
+
+    
+<section class="card" id="apacheScoreAtTop">
+      <h3 class="card-title"><i class="fas fa-calculator"></i> APACHE II Score — Current Assessment</h3>
+      <div id="apacheTopScore" class="score-card" style="cursor:default"><div class="score-value">—</div><div class="score-label">Waiting for patient data</div></div>
+      <div id="apacheTopScoreDetails" class="apache-result apache-warning">Initial score will be calculated from available values.</div>
+    </section>
+    <section class="apache-editor no-print">
+      <h3 class="card-title"><i class="fas fa-calculator"></i> APACHE II — Dedicated Score & Clinical Assessment</h3>
+      <p style="font-size:.75rem;color:#607d8b;margin:-6px 0 14px">Use the worst values during the first 24 hours of ICU admission. Verify all prefilled values. Missing values are never assumed normal.</p>
+      <div class="apache-grid">
+        <div class="apache-field"><label>Age (years)</label><input id="ap_age" type="number" min="0" max="120" placeholder="Required"></div>
+        <div class="apache-field"><label>Temperature (°C)</label><input id="ap_temp" type="number" step="0.1" placeholder="Required"></div>
+        <div class="apache-field"><label>MAP (mmHg)</label><input id="ap_map" type="number" step="1" placeholder="Required"></div>
+        <div class="apache-field"><label>Heart rate (/min)</label><input id="ap_hr" type="number" step="1" placeholder="Required"></div>
+        <div class="apache-field"><label>Respiratory rate (/min)</label><input id="ap_rr" type="number" step="1" placeholder="Required"></div>
+        <div class="apache-field"><label>Oxygenation</label><select id="ap_oxytype"><option value="paO2">FiO₂ ≤ 0.50 — PaO₂</option><option value="aado2">FiO₂ &gt; 0.50 — A–a gradient</option></select></div>
+        <div class="apache-field"><label>PaO₂ (mmHg)</label><input id="ap_pao2" type="number" step="1"></div>
+        <div class="apache-field"><label>A–a gradient (mmHg)</label><input id="ap_aado2" type="number" step="1"></div>
+        <div class="apache-field"><label>Acid–base variable</label><select id="ap_phmethod"><option value="ph">Arterial pH</option><option value="hco3">HCO₃ (if no ABG)</option></select></div>
+        <div class="apache-field"><label>Arterial pH</label><input id="ap_ph" type="number" step="0.01"></div>
+        <div class="apache-field"><label>HCO₃ (mmol/L)</label><input id="ap_hco3" type="number" step="0.1"></div>
+        <div class="apache-field"><label>Sodium (mEq/L)</label><input id="ap_na" type="number" step="1"></div>
+        <div class="apache-field"><label>Potassium (mEq/L)</label><input id="ap_k" type="number" step="0.1"></div>
+        <div class="apache-field"><label>Creatinine (mg/dL)</label><input id="ap_cr" type="number" step="0.1"></div>
+        <div class="apache-field"><label>Acute renal failure</label><select id="ap_arf"><option value="false">No</option><option value="true">Yes — double renal points</option></select></div>
+        <div class="apache-field"><label>Hematocrit (%)</label><input id="ap_hct" type="number" step="0.1"></div>
+        <div class="apache-field"><label>WBC (×10³/µL)</label><input id="ap_wbc" type="number" step="0.1"></div>
+        <div class="apache-field"><label>GCS (3–15)</label><input id="ap_gcs" type="number" min="3" max="15" step="1"></div>
+        <div class="apache-field"><label>Chronic health status</label><select id="ap_chronic"><option value="none">No qualifying severe chronic disease</option><option value="nonoperative">Severe chronic disease — nonoperative / emergency postoperative</option><option value="elective">Severe chronic disease — elective postoperative</option></select><small>Only apply points when formal APACHE II chronic-health criteria are met.</small></div>
+      </div>
+      <div class="apache-actions"><button type="button" id="apacheCalculateBtn"><i class="fas fa-calculator"></i> Calculate &amp; Save</button><button type="button" class="secondary" id="apacheRefreshBtn">Reload from patient record</button></div>
+      <div id="apacheAutoStatus" class="apache-result" style="margin-top:12px">Reading available patient data…</div>
+      <div id="apacheMissingGuide" class="apache-result apache-warning" style="margin-top:10px">
+        <b>Missing data guide</b><br>Sync patient data to identify missing observations and recommended investigations.
+      </div>
+      <div style="font-size:.72rem;color:#607d8b;margin:8px 0">Data source: current patient → selected day → active shift → Vital Signs / Investigations / Neurological assessment. Verify that values represent the worst values in the first 24 hours of ICU admission.</div>
+      <div id="apacheResult" class="apache-result apache-warning">Enter or verify every required variable, then calculate. No score is generated from missing data.</div>
+    </section>
+
+    <section class="card" id="apacheAnalyticsPanel">
+      <h3 class="card-title"><i class="fas fa-chart-line"></i> APACHE II — 24-hour Clinical Analytics</h3>
+      <p style="font-size:.76rem;color:#607d8b;margin:-6px 0 14px">Tracks documented physiology updates during the current 24-hour assessment window. The system retains the most abnormal recorded value for each APACHE II variable and recalculates the score from those values. APACHE II standard methodology uses the worst values in the first 24 hours after ICU admission; later rolling windows are displayed as a monitoring trend and must not be mislabelled as a validated APACHE II admission score.</p>
+      <div id="apacheWindowStatus" class="apache-result">Collecting available patient data…</div>
+      <div class="apache-grid" id="apacheAnalyticsKpis"></div>
+      <h4 style="margin:18px 0 8px;color:#134e6b">Day & Shift Trend</h4>
+      <div class="apache-grid no-print" id="apacheTrendControls">
+        <div class="apache-field"><label>Time range</label><select id="apacheTrendRange"><option value="day">Last 24 hours / Day</option><option value="week">Last 7 days / Week</option><option value="month">Last 30 days / Month</option><option value="all">All available history</option></select></div>
+        <div class="apache-field"><label>Shift</label><select id="apacheTrendShift"><option value="all">All shifts</option><option value="A">Shift A / Morning</option><option value="B">Shift B / Evening</option><option value="C">Shift C / Night</option></select></div>
+        <div class="apache-field"><label>Metric</label><select id="apacheTrendMetric"><option value="apache">APACHE II assessment subtotal</option><option value="temp">Temperature</option><option value="map">MAP</option><option value="hr">Heart rate</option><option value="rr">Respiratory rate</option><option value="gcs">GCS</option><option value="creatinine">Creatinine</option><option value="sodium">Sodium</option><option value="wbc">WBC</option></select></div>
+        <div class="apache-field"><label>Chart type</label><select id="apacheTrendChartType"><option value="line">Line Chart — Trend</option><option value="bar">Bar Chart — Comparison</option><option value="histogram">Histogram — Distribution</option><option value="pie">Pie Chart — Proportion</option><option value="doughnut">Doughnut — Proportion</option><option value="area">Area Chart — Trend</option><option value="table">Table</option></select></div>
+      </div>
+      <div id="apacheDayShiftTrend" class="apache-result" style="min-height:180px">Select a time range and chart type to explore the saved day/shift trend.</div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Worst recorded values in current 24-hour window</h4>
+      <div id="apacheWorstTable" style="overflow-x:auto"></div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Clinical Timeline</h4>
+      <div id="apacheClinicalTimeline" class="apache-result">No assessment history yet.</div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Clinical Data Visualization</h4>
+      <div id="apacheDataVisualization" class="apache-result" style="min-height:150px">Charts will appear as observations are captured.</div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Clinical Trend Signals</h4>
+      <div id="apacheTrendSignals" class="apache-result apache-warning">Trend signals will appear after repeated observations.</div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Assessment History</h4>
+      <div id="apacheAssessmentHistory" style="overflow-x:auto"></div>
+      <h4 style="margin:16px 0 8px;color:#134e6b">Clinical interpretation & suggested actions</h4>
+      <div id="apacheClinicalAnalysis" class="apache-result apache-warning">Analysis will appear when observations are available.</div>
+      <div class="apache-actions no-print">
+        <button type="button" id="apacheCaptureBtn">Update from current patient record</button>
+        <button type="button" class="secondary" id="apacheAnalyticsRefreshBtn">Refresh analytics</button>
+      </div>
+      <p style="font-size:.68rem;color:#718096;margin-top:10px">Automatic refresh checks the current saved record every 60 seconds. A new sample is stored only when its clinical values change. Keep the page open for live capture; historical entries are not fabricated.</p>
+    </section>
+    <div id="summaryContent" class="card" style="display:none"></div>
+
+    <div class="action-bar no-print">
+        <button id="apacheCaptureActionBtn" class="btn-outline"><i class="fas fa-sync-alt"></i> Update APACHE data</button>
+        <button id="apachePrintBtn" class="btn-success"><i class="fas fa-print"></i> Print APACHE report</button>
+    </div>
+</div>
+
+<script>
+    // ==================== COMPLETE CLINICAL SUMMARY ====================
+    
+    let editableABG = { ph: 7.4, pco2: 40, paO2: 90, hco3: 24, lactate: 1, sodium: 140, chloride: 103 };
+    let editableSOFA = { respScore: 0, coagScore: 0, liverScore: 0, cvScore: 0, cnsScore: 0, renalScore: 0 };
+    let manualOverride = false;
+    
+    function getPatients() { return JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]"); }
+    function getCurrentPatientId() { 
+        let id = localStorage.getItem("ICU_CURRENT_PATIENT");
+        if (!id) { let pts = getPatients(); if (pts.length) id = pts[0].id; }
+        return id;
+    }
+    function getOrders() { return JSON.parse(localStorage.getItem("ICU_ORDERS") || "[]"); }
+    function getCurrentPatient() { return getPatients().find(p => p.id === getCurrentPatientId()); }
+    function getCurrentDaily() {
+        let patient = getCurrentPatient();
+        let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0");
+        if (patient && patient.dailyRecords && patient.dailyRecords[dayIdx]) return window.ICUShift ? window.ICUShift.current(patient,dayIdx) : patient.dailyRecords[dayIdx];
+        return null;
+    }
+    function getPatientOrders() {
+        let allOrders = getOrders();
+        let patientId = getCurrentPatientId();
+        return allOrders.filter(o => o.patientId === patientId).sort((a,b) => (b.timestamp || b.date || '').localeCompare(a.timestamp || a.date || ''));
+    }
+    
+    // SOFA Score Meaning/Interpretation
+    function getSOFAMeaning(score) {
+        if (score <= 2) return "Low risk of organ dysfunction";
+        if (score <= 5) return "Mild organ dysfunction - monitor closely";
+        if (score <= 9) return "Moderate organ dysfunction - consider intervention";
+        if (score <= 12) return "Severe organ dysfunction - aggressive treatment needed";
+        if (score <= 16) return "Critical organ dysfunction - high mortality risk";
+        return "Extremely critical - very high mortality risk (>80%)";
+    }
+    
+    function getSOFAComponentMeaning(system, value) {
+        const meanings = {
+            resp: ["Normal oxygenation", "Mild hypoxemia", "Moderate hypoxemia", "Severe hypoxemia", "Critical hypoxemia - mechanical ventilation needed"],
+            coag: ["Normal coagulation", "Mild thrombocytopenia", "Moderate thrombocytopenia", "Severe thrombocytopenia", "Critical - bleeding risk high"],
+            liver: ["Normal liver function", "Mild hyperbilirubinemia", "Moderate liver dysfunction", "Severe liver dysfunction", "Liver failure"],
+            cv: ["Normal circulation", "Mild hypotension", "Moderate hypotension", "Severe hypotension - vasopressors", "Shock - high dose vasopressors"],
+            cns: ["Normal consciousness", "Mild confusion", "Moderate obtundation", "Severe stupor", "Coma"],
+            renal: ["Normal kidney function", "Mild kidney injury", "Moderate kidney injury", "Severe kidney injury", "Kidney failure - dialysis indicated"]
+        };
+        let arr = meanings[system] || ["Normal", "Mild", "Moderate", "Severe", "Critical"];
+        return arr[Math.min(value, 4)];
+    }
+    
+    // Load auto values from investigations
+    function loadFromInvestigations() {
+        let daily = getCurrentDaily();
+        let investigations = daily?.investigations || {};
+        
+        return {
+            ph: investigations['pH'] || 7.4,
+            pco2: investigations['pCO2 (mmHg)'] || 40,
+            paO2: investigations['pO2 (mmHg)'] || 90,
+            hco3: investigations['HCO3 (mmol/L)'] || 24,
+            lactate: investigations['Lactate (mmol/L)'] || 1,
+            sodium: investigations['Sodium (mEq/L)'] || 140,
+            chloride: investigations['Chloride (mEq/L)'] || 103
+        };
+    }
+    
+    // Calculate SOFA from patient data
+    function calculateSOFAFromData() {
+        let daily = getCurrentDaily();
+        let investigations = daily?.investigations || {};
+        let v = daily?.vitals || {};
+        let neuro = daily?.neuro || {};
+        
+        let respScore = 0;
+        let paO2 = parseFloat(investigations['pO2 (mmHg)']);
+        let fio2 = 21;
+        if (paO2 && fio2) {
+            let ratio = paO2 / (fio2 / 100);
+            if (ratio < 100) respScore = 4;
+            else if (ratio < 200) respScore = 3;
+            else if (ratio < 300) respScore = 2;
+            else if (ratio < 400) respScore = 1;
+        }
+        
+        let coagScore = 0;
+        let platelets = parseFloat(investigations['Platelets (x10³/µL)']);
+        if (!isNaN(platelets)) {
+            if (platelets < 20) coagScore = 4;
+            else if (platelets < 50) coagScore = 3;
+            else if (platelets < 100) coagScore = 2;
+            else if (platelets < 150) coagScore = 1;
+        }
+        
+        let liverScore = 0;
+        let bili = parseFloat(investigations['Total Bilirubin (mg/dL)']);
+        if (!isNaN(bili)) {
+            if (bili > 12) liverScore = 4;
+            else if (bili > 6) liverScore = 3;
+            else if (bili > 2) liverScore = 2;
+            else if (bili > 1.2) liverScore = 1;
+        }
+        
+        let cvScore = 0;
+        let map = parseFloat(v.map) || 0;
+        if (map < 70) cvScore = 3;
+        else if (map < 90) cvScore = 2;
+        else if (map < 100) cvScore = 1;
+        
+        let gcs = (neuro.gcsE || 4) + (neuro.gcsV || 5) + (neuro.gcsM || 6);
+        let cnsScore = 0;
+        if (gcs < 6) cnsScore = 4;
+        else if (gcs < 10) cnsScore = 3;
+        else if (gcs < 13) cnsScore = 2;
+        else if (gcs < 15) cnsScore = 1;
+        
+        let renalScore = 0;
+        let cr = parseFloat(investigations['Creatinine (mg/dL)']);
+        if (!isNaN(cr)) {
+            if (cr > 5.0) renalScore = 4;
+            else if (cr > 3.5) renalScore = 3;
+            else if (cr > 2.0) renalScore = 2;
+            else if (cr > 1.2) renalScore = 1;
+        }
+        
+        return { respScore, coagScore, liverScore, cvScore, cnsScore, renalScore };
+    }
+    
+    function loadData() {
+        let autoABG = loadFromInvestigations();
+        let autoSOFA = calculateSOFAFromData();
+        
+        if (!manualOverride) {
+            editableABG = { ...autoABG };
+            editableSOFA = { ...autoSOFA };
+        }
+        renderSummary();
+    }
+    
+    function saveToRecord() {
+        let daily = getCurrentDaily();
+        if (!daily) { alert("No daily record found"); return; }
+        
+        if (!daily.investigations) daily.investigations = {};
+        daily.investigations['pH'] = editableABG.ph;
+        daily.investigations['pCO2 (mmHg)'] = editableABG.pco2;
+        daily.investigations['pO2 (mmHg)'] = editableABG.paO2;
+        daily.investigations['HCO3 (mmol/L)'] = editableABG.hco3;
+        daily.investigations['Lactate (mmol/L)'] = editableABG.lactate;
+        daily.investigations['Sodium (mEq/L)'] = editableABG.sodium;
+        daily.investigations['Chloride (mEq/L)'] = editableABG.chloride;
+        
+        if (!daily.sofaScore) daily.sofaScore = {};
+        daily.sofaScore = { ...editableSOFA, total: editableSOFA.respScore + editableSOFA.coagScore + editableSOFA.liverScore + editableSOFA.cvScore + editableSOFA.cnsScore + editableSOFA.renalScore, updatedAt: new Date().toISOString() };
+        
+        let patients = getPatients();
+        let patient = patients.find(p => p.id === getCurrentPatientId());
+        if (patient && patient.dailyRecords) {
+            let dayIdx = parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0");
+            if(window.ICUShift) window.ICUShift.set(patient,dayIdx,window.ICUShift.active(),daily); else patient.dailyRecords[dayIdx] = daily;
+            localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+            showNotification("Saved to patient record", "success");
+        }
+    }
+    
+    function refreshFromInvestigations() {
+        manualOverride = false;
+        loadData();
+        showNotification("Refreshed from Investigations", "info");
+    }
+    
+    // ABG Calculations
+    function calculateAnionGap(na, cl, hco3) {
+        let naVal = parseFloat(na), clVal = parseFloat(cl), hco3Val = parseFloat(hco3);
+        if (isNaN(naVal) || isNaN(clVal) || isNaN(hco3Val)) return null;
+        return naVal - (clVal + hco3Val);
+    }
+    
+    function getABGInterpretation(ph, pco2, hco3, na, cl) {
+        let phVal = parseFloat(ph), pco2Val = parseFloat(pco2), hco3Val = parseFloat(hco3);
+        if (isNaN(phVal)) return { primary: "Insufficient data", statusClass: "normal", anionGap: null };
+        
+        let anionGap = calculateAnionGap(na, cl, hco3Val);
+        let primaryDisorder = "", statusClass = "";
+        
+        if (phVal < 7.35) {
+            if (pco2Val > 45) primaryDisorder = "Respiratory Acidosis";
+            else if (hco3Val < 22) primaryDisorder = "Metabolic Acidosis";
+            else primaryDisorder = "Mixed Acidosis";
+            statusClass = "acidosis";
+        } else if (phVal > 7.45) {
+            if (pco2Val < 35) primaryDisorder = "Respiratory Alkalosis";
+            else if (hco3Val > 26) primaryDisorder = "Metabolic Alkalosis";
+            else primaryDisorder = "Mixed Alkalosis";
+            statusClass = "alkalosis";
+        } else {
+            if (pco2Val > 45 && hco3Val > 26) primaryDisorder = "Compensated Respiratory Acidosis";
+            else if (pco2Val < 35 && hco3Val < 22) primaryDisorder = "Compensated Respiratory Alkalosis";
+            else if (hco3Val < 22) primaryDisorder = "Compensated Metabolic Acidosis";
+            else if (hco3Val > 26) primaryDisorder = "Compensated Metabolic Alkalosis";
+            else primaryDisorder = "Normal ABG";
+            statusClass = "normal";
+        }
+        
+        let compensation = "";
+        if (phVal < 7.35 && hco3Val < 22) {
+            let expectedPCO2 = (1.5 * hco3Val) + 8;
+            if (Math.abs(pco2Val - expectedPCO2) <= 5) compensation = "Fully compensated";
+            else compensation = "Partially compensated";
+        } else if (phVal < 7.35 && pco2Val > 45) {
+            let expectedHCO3 = 24 + 0.1 * (pco2Val - 40);
+            if (Math.abs(hco3Val - expectedHCO3) <= 4) compensation = "Acute (compensated)";
+            else compensation = "Acute (uncompensated)";
+        }
+        
+        let anionGapInterpretation = "";
+        if (anionGap !== null) {
+            if (anionGap > 12) anionGapInterpretation = `High anion gap metabolic acidosis (AG = ${anionGap.toFixed(1)})`;
+            else anionGapInterpretation = `Normal anion gap (AG = ${anionGap.toFixed(1)})`;
+        }
+        
+        return { primary: primaryDisorder, statusClass, anionGap, anionGapInterpretation, compensation };
+    }
+    
+    function updateABG() {
+        editableABG = {
+            ph: parseFloat(document.getElementById('edit_ph')?.value) || editableABG.ph,
+            pco2: parseFloat(document.getElementById('edit_pco2')?.value) || editableABG.pco2,
+            paO2: parseFloat(document.getElementById('edit_pao2')?.value) || editableABG.paO2,
+            hco3: parseFloat(document.getElementById('edit_hco3')?.value) || editableABG.hco3,
+            lactate: parseFloat(document.getElementById('edit_lactate')?.value) || editableABG.lactate,
+            sodium: parseFloat(document.getElementById('edit_sodium')?.value) || editableABG.sodium,
+            chloride: parseFloat(document.getElementById('edit_chloride')?.value) || editableABG.chloride
+        };
+        manualOverride = true;
+        renderSummary();
+    }
+    
+    function updateSOFA() {
+        editableSOFA = {
+            respScore: parseInt(document.getElementById('sofa_resp')?.value) || 0,
+            coagScore: parseInt(document.getElementById('sofa_coag')?.value) || 0,
+            liverScore: parseInt(document.getElementById('sofa_liver')?.value) || 0,
+            cvScore: parseInt(document.getElementById('sofa_cv')?.value) || 0,
+            cnsScore: parseInt(document.getElementById('sofa_cns')?.value) || 0,
+            renalScore: parseInt(document.getElementById('sofa_renal')?.value) || 0
+        };
+        manualOverride = true;
+        renderSummary();
+    }
+    
+    function renderOrderDetails(order) {
+        let details = [];
+        if (order.medication?.drug) details.push(`💊 ${order.medication.drug} ${order.medication.dose || ''} ${order.medication.freq || ''}`);
+        if (order.investigation?.test) details.push(`🔬 ${order.investigation.test} (${order.investigation.priority || 'Routine'})`);
+        if (order.procedure?.name) details.push(`🏥 ${order.procedure.name}`);
+        if (order.consultation?.specialty) details.push(`🩺 Consult: ${order.consultation.specialty}`);
+        if (order.clinicalSummary && order.clinicalSummary !== '—') details.push(`📝 ${order.clinicalSummary.substring(0, 60)}`);
+        return details.length ? details.join(' | ') : 'Order';
+    }
+    
+    function renderSummary() {
+        let patient = getCurrentPatient();
+        let daily = getCurrentDaily();
+        let orders = getPatientOrders();
+        
+        if (!patient || !daily) {
+            document.getElementById('summaryContent').innerHTML = `<div class="empty-state">No patient selected or no daily record found.</div>`;
+            return;
+        }
+        
+        document.getElementById('displayPatientName').innerText = patient.name || "Unnamed";
+        document.getElementById('displayMRN').innerText = patient.fileNo || "—";
+        document.getElementById('displayDayDate').innerText = daily.date || "—";
+        document.getElementById('displayShift').innerText = patient.shift === 'A' ? 'Morning' : (patient.shift === 'B' ? 'Evening' : 'Night');
+        
+        let isSepsis = patient.diagnosis && patient.diagnosis.toLowerCase().includes('sepsis');
+        document.getElementById('sepsisIndicator').style.display = isSepsis ? 'inline-flex' : 'none';
+        
+        let investigations = daily.investigations || {};
+        let v = daily.vitals || {};
+        let neuro = daily.neuro || {};
+        let gcsTotal = (neuro.gcsE || 4) + (neuro.gcsV || 5) + (neuro.gcsM || 6);
+        let apacheSnapshot = daily.apacheSnapshot || {};
+        let apacheScore = apacheSnapshot.calculatedScore ?? null;
+        let apacheInitialScore = apacheScore !== null ? apacheScore : (Number.isFinite(Number(apacheSnapshot.provisionalScore)) ? Number(apacheSnapshot.provisionalScore) : null);
+        let apacheIsComplete = apacheSnapshot.complete === true && apacheScore !== null;
+        let apacheScoreClass = apacheInitialScore !== null ? (apacheInitialScore < 15 ? "low" : (apacheInitialScore < 25 ? "medium" : "high")) : "";
+        
+        let sofaTotal = editableSOFA.respScore + editableSOFA.coagScore + editableSOFA.liverScore + editableSOFA.cvScore + editableSOFA.cnsScore + editableSOFA.renalScore;
+        let sofaScoreClass = sofaTotal < 6 ? "low" : (sofaTotal < 12 ? "medium" : "high");
+        let sofaMeaning = getSOFAMeaning(sofaTotal);
+        let abgInterpretation = getABGInterpretation(editableABG.ph, editableABG.pco2, editableABG.hco3, editableABG.sodium, editableABG.chloride);
+        
+        let ordersHtml = orders.length ? orders.map(o => `
+            <div class="order-item">
+                <div class="summary-row" style="border-bottom: none; padding-bottom: 0;">
+                    <span class="summary-label">${escapeHtml(o.dateTimeStr || o.date)}</span>
+                    <span class="summary-value"><strong>${escapeHtml(o.signedBy || 'Unknown')}</strong></span>
+                </div>
+                <div class="order-details">
+                    <span class="order-badge">${escapeHtml(renderOrderDetails(o))}</span>
+                </div>
+            </div>
+        `).join('') : '<div class="empty-state">No signed orders</div>';
+        
+        // Complete Clinical Report HTML
+        let html = `
+            <!-- COMPLETE CLINICAL REPORT BANNER -->
+            <div class="clinical-report-banner">
+                <h2><i class="fas fa-file-medical"></i> COMPLETE CLINICAL REPORT</h2>
+                <p>Generated on ${new Date().toLocaleString()} | Patient: ${escapeHtml(patient.name)} (${escapeHtml(patient.fileNo || 'No MRN')})</p>
+            </div>
+            
+            <div class="score-container">
+                <div class="score-card ${apacheScoreClass}">
+                    <div class="score-value">${apacheInitialScore !== null ? apacheInitialScore : '—'}</div>
+                    <div class="score-label">APACHE II Score</div>
+                    <div class="score-label" style="font-size:0.65rem;">${apacheIsComplete ? 'Mortality estimate: requires validated diagnosis-specific model' : (apacheInitialScore !== null ? 'Initial subtotal — incomplete' : 'Mortality: —')}</div>
+                </div>
+                <div class="score-card ${sofaScoreClass}">
+                    <div class="score-value">${sofaTotal}</div>
+                    <div class="score-label">SOFA Score</div>
+                    <div class="score-label" style="font-size:0.65rem;">${sofaMeaning}</div>
+                </div>
+            </div>
+            
+            <div class="summary-grid">
+                <div class="summary-block">
+                    <h4><i class="fas fa-id-card"></i> Patient Identity</h4>
+                    <div class="summary-row"><span class="summary-label">Name:</span><span class="summary-value">${escapeHtml(patient.name)}</span></div>
+                    <div class="summary-row"><span class="summary-label">MRN:</span><span class="summary-value">${escapeHtml(patient.fileNo || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Admission Date:</span><span class="summary-value">${escapeHtml(patient.admitDate || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Primary Diagnosis:</span><span class="summary-value">${escapeHtml(patient.diagnosis || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">General Condition:</span><span class="summary-value">${escapeHtml(patient.generalCondition || '—')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Current Shift:</span><span class="summary-value">${patient.shift === 'A' ? 'Morning' : (patient.shift === 'B' ? 'Evening' : 'Night')}</span></div>
+                    <div class="summary-row"><span class="summary-label">Sepsis Status:</span><span class="summary-value">${isSepsis ? '⚠️ ACTIVE SEPSIS ALERT' : 'No sepsis criteria'}</span></div>
+                </div>
+                
+                <div class="summary-block">
+                    <h4><i class="fas fa-heartbeat"></i> Vital Signs</h4>
+                    <div class="summary-row"><span class="summary-label">Temperature:</span><span class="summary-value">${v.temp || '—'} °C</span></div>
+                    <div class="summary-row"><span class="summary-label">MAP / Heart Rate / RR:</span><span class="summary-value">${v.map || '—'} / ${v.hr || '—'} / ${v.rr || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">BP / SpO₂:</span><span class="summary-value">${v.bp || '—'} / ${v.spo2 || '—'}%</span></div>
+                    <div class="summary-row"><span class="summary-label">GCS (Eye/Verbal/Motor):</span><span class="summary-value">${neuro.gcsE || 4}/${neuro.gcsV || 5}/${neuro.gcsM || 6} = ${gcsTotal}</span></div>
+                    <div class="summary-row"><span class="summary-label">Pupils / Sedation:</span><span class="summary-value">${escapeHtml(neuro.pupils || 'PEARL')} / ${escapeHtml(neuro.sedatedOn || 'None')}</span></div>
+                </div>
+                
+                <div class="summary-block">
+                    <h4><i class="fas fa-flask"></i> Key Laboratory Values</h4>
+                    <div class="summary-row"><span class="summary-label">Sodium / Potassium:</span><span class="summary-value">${investigations['Sodium (mEq/L)'] || '—'} / ${investigations['Potassium (mEq/L)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">Creatinine / Urea:</span><span class="summary-value">${investigations['Creatinine (mg/dL)'] || '—'} / ${investigations['Urea (mg/dL)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">WBC / Platelets:</span><span class="summary-value">${investigations['WBC (x10³/µL)'] || '—'} / ${investigations['Platelets (x10³/µL)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">CRP / Bilirubin:</span><span class="summary-value">${investigations['CRP (mg/L)'] || '—'} / ${investigations['Total Bilirubin (mg/dL)'] || '—'}</span></div>
+                    <div class="summary-row"><span class="summary-label">Hemoglobin / Hematocrit:</span><span class="summary-value">${investigations['Hb (g/dL)'] || '—'} / ${investigations['Hematocrit (%)'] || investigations['HCT (%)'] || '—'}</span></div>
+                </div>
+            </div>
+            
+            <!-- Editable ABG -->
+            <div class="summary-block">
+                <h4><i class="fas fa-edit"></i> Arterial Blood Gas (Editable)</h4>
+                <div class="abg-editable">
+                    <div class="abg-input-group">
+                        <div class="abg-field"><label>pH (7.35-7.45)</label><input type="number" step="0.01" id="edit_ph" value="${editableABG.ph}"></div>
+                        <div class="abg-field"><label>pCO₂ (35-45)</label><input type="number" step="1" id="edit_pco2" value="${editableABG.pco2}"></div>
+                        <div class="abg-field"><label>pO₂ (80-100)</label><input type="number" step="1" id="edit_pao2" value="${editableABG.paO2}"></div>
+                        <div class="abg-field"><label>HCO₃ (22-26)</label><input type="number" step="0.1" id="edit_hco3" value="${editableABG.hco3}"></div>
+                        <div class="abg-field"><label>Lactate (&lt;2)</label><input type="number" step="0.1" id="edit_lactate" value="${editableABG.lactate}"></div>
+                        <div class="abg-field"><label>Sodium (135-145)</label><input type="number" step="1" id="edit_sodium" value="${editableABG.sodium}"></div>
+                        <div class="abg-field"><label>Chloride (98-108)</label><input type="number" step="1" id="edit_chloride" value="${editableABG.chloride}"></div>
+                    </div>
+                    <button onclick="updateABG()" style="width:100%; margin-top:8px;">Update ABG Analysis</button>
+                </div>
+                <div class="abg-interpretation">
+                    <div class="interpret-box ${abgInterpretation.statusClass}"><strong>Primary Disorder:</strong> ${abgInterpretation.primary}</div>
+                    ${abgInterpretation.compensation ? `<div class="interpret-box compensated"><strong>Compensation Status:</strong> ${abgInterpretation.compensation}</div>` : ''}
+                    ${abgInterpretation.anionGap !== null ? `<div class="interpret-box normal"><strong>Anion Gap:</strong> ${abgInterpretation.anionGap.toFixed(1)}<br>${abgInterpretation.anionGapInterpretation}</div>` : '<div class="interpret-box normal"><strong>Anion Gap:</strong> Enter Sodium and Chloride to calculate</div>'}
+                    ${editableABG.lactate > 2 ? `<div class="interpret-box acidosis"><strong>⚠️ Hyperlactatemia:</strong> Lactate = ${editableABG.lactate} mmol/L (Normal <2) - Sepsis/Shock indicator</strong></div>` : ''}
+                </div>
+            </div>
+            
+            <!-- Editable SOFA with Meanings -->
+            <div class="summary-block">
+                <h4><i class="fas fa-edit"></i> SOFA Score Components (Editable with Clinical Meaning)</h4>
+                <div class="sofa-editable">
+                    <div class="sofa-input-group">
+                        <div class="sofa-field">
+                            <label>Respiration (PaO₂/FiO₂)</label>
+                            <select id="sofa_resp" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.respScore === 0 ? 'selected' : ''}>0: >400 - Normal</option>
+                                <option value="1" ${editableSOFA.respScore === 1 ? 'selected' : ''}>1: &lt;400 - Mild hypoxemia</option>
+                                <option value="2" ${editableSOFA.respScore === 2 ? 'selected' : ''}>2: &lt;300 - Moderate hypoxemia</option>
+                                <option value="3" ${editableSOFA.respScore === 3 ? 'selected' : ''}>3: &lt;200 - Severe hypoxemia</option>
+                                <option value="4" ${editableSOFA.respScore === 4 ? 'selected' : ''}>4: &lt;100 - Critical, MV needed</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('resp', editableSOFA.respScore)}</div>
+                        </div>
+                        <div class="sofa-field">
+                            <label>Coagulation (Platelets)</label>
+                            <select id="sofa_coag" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.coagScore === 0 ? 'selected' : ''}>0: >150 - Normal</option>
+                                <option value="1" ${editableSOFA.coagScore === 1 ? 'selected' : ''}>1: &lt;150 - Mild</option>
+                                <option value="2" ${editableSOFA.coagScore === 2 ? 'selected' : ''}>2: &lt;100 - Moderate</option>
+                                <option value="3" ${editableSOFA.coagScore === 3 ? 'selected' : ''}>3: &lt;50 - Severe</option>
+                                <option value="4" ${editableSOFA.coagScore === 4 ? 'selected' : ''}>4: &lt;20 - Critical</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('coag', editableSOFA.coagScore)}</div>
+                        </div>
+                        <div class="sofa-field">
+                            <label>Liver (Bilirubin)</label>
+                            <select id="sofa_liver" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.liverScore === 0 ? 'selected' : ''}>0: &lt;1.2 - Normal</option>
+                                <option value="1" ${editableSOFA.liverScore === 1 ? 'selected' : ''}>1: 1.2-1.9 - Mild</option>
+                                <option value="2" ${editableSOFA.liverScore === 2 ? 'selected' : ''}>2: 2.0-5.9 - Moderate</option>
+                                <option value="3" ${editableSOFA.liverScore === 3 ? 'selected' : ''}>3: 6.0-11.9 - Severe</option>
+                                <option value="4" ${editableSOFA.liverScore === 4 ? 'selected' : ''}>4: >12 - Liver failure</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('liver', editableSOFA.liverScore)}</div>
+                        </div>
+                        <div class="sofa-field">
+                            <label>Cardiovascular</label>
+                            <select id="sofa_cv" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.cvScore === 0 ? 'selected' : ''}>0: MAP ≥70 - Normal</option>
+                                <option value="1" ${editableSOFA.cvScore === 1 ? 'selected' : ''}>1: MAP &lt;70 - Mild hypotension</option>
+                                <option value="2" ${editableSOFA.cvScore === 2 ? 'selected' : ''}>2: Dopamine ≤5 - Moderate</option>
+                                <option value="3" ${editableSOFA.cvScore === 3 ? 'selected' : ''}>3: Dopamine >5 - Severe</option>
+                                <option value="4" ${editableSOFA.cvScore === 4 ? 'selected' : ''}>4: Dopamine >15 - Shock</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('cv', editableSOFA.cvScore)}</div>
+                        </div>
+                        <div class="sofa-field">
+                            <label>CNS (GCS)</label>
+                            <select id="sofa_cns" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.cnsScore === 0 ? 'selected' : ''}>0: 15 - Normal</option>
+                                <option value="1" ${editableSOFA.cnsScore === 1 ? 'selected' : ''}>1: 13-14 - Mild</option>
+                                <option value="2" ${editableSOFA.cnsScore === 2 ? 'selected' : ''}>2: 10-12 - Moderate</option>
+                                <option value="3" ${editableSOFA.cnsScore === 3 ? 'selected' : ''}>3: 6-9 - Severe</option>
+                                <option value="4" ${editableSOFA.cnsScore === 4 ? 'selected' : ''}>4: &lt;6 - Coma</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('cns', editableSOFA.cnsScore)}</div>
+                        </div>
+                        <div class="sofa-field">
+                            <label>Renal (Creatinine)</label>
+                            <select id="sofa_renal" onchange="updateSOFA()">
+                                <option value="0" ${editableSOFA.renalScore === 0 ? 'selected' : ''}>0: &lt;1.2 - Normal</option>
+                                <option value="1" ${editableSOFA.renalScore === 1 ? 'selected' : ''}>1: 1.2-1.9 - Mild</option>
+                                <option value="2" ${editableSOFA.renalScore === 2 ? 'selected' : ''}>2: 2.0-3.4 - Moderate</option>
+                                <option value="3" ${editableSOFA.renalScore === 3 ? 'selected' : ''}>3: 3.5-4.9 - Severe</option>
+                                <option value="4" ${editableSOFA.renalScore === 4 ? 'selected' : ''}>4: >5.0 - Kidney failure</option>
+                            </select>
+                            <div class="sofa-meaning">→ ${getSOFAComponentMeaning('renal', editableSOFA.renalScore)}</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; font-weight: 700; margin-top: 12px; padding: 8px; background: #e8f0fe; border-radius: 12px;">
+                        Total SOFA Score: ${sofaTotal} / 24<br>
+                        <span style="font-size:0.7rem;">${sofaMeaning}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Doctor's Orders -->
+            <div class="summary-block">
+                <h4><i class="fas fa-prescription"></i> Doctor's Orders (${orders.length})</h4>
+                <div style="max-height: 300px; overflow-y: auto;">${ordersHtml}</div>
+            </div>
+            
+            <!-- Full Report Summary -->
+            <div class="full-report">
+                <div class="report-title"><i class="fas fa-clipboard-list"></i> CLINICAL SUMMARY REPORT</div>
+                <div class="summary-row"><span class="summary-label">Report Date/Time:</span><span class="summary-value">${new Date().toLocaleString()}</span></div>
+                <div class="summary-row"><span class="summary-label">Patient Name (MRN):</span><span class="summary-value">${escapeHtml(patient.name)} (${escapeHtml(patient.fileNo || '—')})</span></div>
+                <div class="summary-row"><span class="summary-label">Primary Diagnosis:</span><span class="summary-value">${escapeHtml(patient.diagnosis || '—')}</span></div>
+                <div class="summary-row"><span class="summary-label">APACHE II Score:</span><span class="summary-value">${apacheIsComplete ? apacheScore + ' (complete APACHE II)' : (apacheInitialScore !== null ? apacheInitialScore + ' (initial subtotal — incomplete, not final APACHE II)' : 'Not calculated')}</span></div>
+                <div class="summary-row"><span class="summary-label">SOFA Score:</span><span class="summary-value">${sofaTotal}/24 - ${sofaMeaning}</span></div>
+                <div class="summary-row"><span class="summary-label">ABG Interpretation:</span><span class="summary-value">${abgInterpretation.primary}</span></div>
+                ${abgInterpretation.anionGap !== null ? `<div class="summary-row"><span class="summary-label">Anion Gap:</span><span class="summary-value">${abgInterpretation.anionGap.toFixed(1)} (${abgInterpretation.anionGap > 12 ? 'Elevated' : 'Normal'})</span></div>` : ''}
+                <div class="summary-row"><span class="summary-label">Lactate Level:</span><span class="summary-value">${editableABG.lactate} mmol/L ${editableABG.lactate > 2 ? '⚠️ ELEVATED - Sepsis/Shock Risk' : '(Normal)'}</span></div>
+                <div class="summary-row"><span class="summary-label">Vitals Summary:</span><span class="summary-value">Temp: ${v.temp || '—'}°C | HR: ${v.hr || '—'} | RR: ${v.rr || '—'} | SpO₂: ${v.spo2 || '—'}%</span></div>
+                <div class="summary-row"><span class="summary-label">GCS Score:</span><span class="summary-value">${gcsTotal} (E:${neuro.gcsE || 4}/V:${neuro.gcsV || 5}/M:${neuro.gcsM || 6})</span></div>
+                <div class="summary-row"><span class="summary-label">Arterial Blood Gas:</span><span class="summary-value">pH ${editableABG.ph} / pCO₂ ${editableABG.pco2} / HCO₃ ${editableABG.hco3}</span></div>
+                <div class="summary-row"><span class="summary-label">Active Orders Count:</span><span class="summary-value">${orders.length}</span></div>
+            </div>
+        `;
+        
+        document.getElementById('summaryContent').innerHTML = html;
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+    }
+    
+    function showNotification(msg, type) {
+        let toast = document.createElement('div');
+        toast.style.cssText = `position:fixed;bottom:20px;right:20px;background:${type === 'success' ? '#27ae60' : '#e67e22'};color:white;padding:12px 24px;border-radius:40px;z-index:1000;`;
+        toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    function exportFullReport() {
+        let element = document.getElementById('summaryContent');
+        let patientName = document.getElementById('displayPatientName').innerText;
+        html2pdf().set({ margin: 0.5, filename: `Clinical_Report_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`, jsPDF: { orientation: 'portrait' } }).from(element).save();
+    }
+    
+
+    function edNumber(...vals){for(const v of vals){if(v!==undefined&&v!==null&&String(v).trim()!==''&&Number.isFinite(Number(v)))return Number(v);}return null;}
+    function loadEarlyDetection(){
+      const d=getCurrentDaily()||{},v=d.vitals||{},n=d.neuro||{};
+      const bp=String(v.bp||'').split('/');
+      const sbp=edNumber(v.sbp,bp.length===2?bp[0]:null);
+      const values={ed_rr:edNumber(v.rr,v.respiratoryRate),ed_spo2:edNumber(v.spo2,v.spO2,v.spo2Percent),ed_temp:edNumber(v.temp,v.temperature),ed_sbp:sbp,ed_hr:edNumber(v.hr,v.heartRate,v.pulse)};
+      Object.entries(values).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val??'';});
+      const oxygen=document.getElementById('ed_oxygen');
+      if(d.oxygenStatus==='oxygen'||v.oxygen==='yes'||v.onOxygen===true)oxygen.value='oxygen';
+      else if(d.oxygenStatus==='air'||v.oxygen==='room air'||v.onOxygen===false)oxygen.value='air';
+      const conscious=document.getElementById('ed_conscious');
+      if(n.acvpu)conscious.value=String(n.acvpu).toLowerCase();
+      else if(n.confusion===true||n.newConfusion===true)conscious.value='confusion';
+      else if(n.gcsE===4&&n.gcsV===5&&n.gcsM===6)conscious.value='alert';
+      const scale=document.getElementById('ed_scale');
+      if(d.news2Scale==='2')scale.value='2';
+      const found=Object.values(values).filter(x=>x!==null).length;
+      document.getElementById('news2AutoStatus').innerHTML=`<b>Auto-loaded ${found}/5 vital parameters</b> from the current patient/day/shift. Oxygen therapy and consciousness require confirmation if not documented.`;
+      renderEarlyDetectionGuide();
+    }
+    function renderEarlyDetectionGuide(){
+      const defs=[['ed_rr','Respiratory rate','Count and enter breaths/min in Vital Signs.'],['ed_spo2','SpO₂','Measure with pulse oximeter and enter percentage.'],['ed_temp','Temperature','Measure and enter °C.'],['ed_sbp','Systolic BP','Measure blood pressure and enter systolic value.'],['ed_hr','Heart rate','Measure and enter beats/min.'],['ed_oxygen','Oxygen status','Confirm room air versus supplemental oxygen.'],['ed_conscious','Consciousness','Assess ACVPU; select new confusion or response level.']];
+      const missing=defs.filter(([id])=>!document.getElementById(id)?.value);
+      const box=document.getElementById('earlyDetectionGuide');
+      box.innerHTML=missing.length?`<b>Required NEWS2 observations (${missing.length} missing)</b><ul>${missing.map(([id,n,how])=>`<li><b>${n}:</b> ${how}</li>`).join('')}</ul><small>NEWS2 total is withheld until all required parameters and clinical confirmations are entered.</small>`:'All required NEWS2 inputs are present. Calculate or recalculate NEWS2.';
+    }
+    function calculateEarlyDetection(){
+      const vals={rr:edNumber(document.getElementById('ed_rr').value),spo2:edNumber(document.getElementById('ed_spo2').value),temp:edNumber(document.getElementById('ed_temp').value),sbp:edNumber(document.getElementById('ed_sbp').value),hr:edNumber(document.getElementById('ed_hr').value)};
+      const oxygen=document.getElementById('ed_oxygen').value,con=document.getElementById('ed_conscious').value,scale=document.getElementById('ed_scale').value;
+      const missing=Object.entries(vals).filter(([,v])=>v===null).map(([k])=>k).concat(!oxygen?['oxygen status']:[],!con?['consciousness']:[]);
+      const out=document.getElementById('earlyDetectionResult');
+      const band=(x,r)=>{for(const [test,score] of r)if(test(x))return score;return 0;};
+      const p={};
+      if(vals.rr!==null)p.rr=band(vals.rr,[[x=>x<=8,3],[x=>x<=11,1],[x=>x<=20,0],[x=>x<=24,2],[x=>true,3]]);
+      if(vals.spo2!==null)p.spo2=scale==='2'?band(vals.spo2,[[x=>x<=83,3],[x=>x<=85,2],[x=>x<=87,1],[x=>x<=92,0],[x=>x<=94,1],[x=>x<=96,2],[x=>true,3]]):band(vals.spo2,[[x=>x<=91,3],[x=>x<=93,2],[x=>x<=95,1],[x=>true,0]]);
+      if(vals.temp!==null)p.temp=band(vals.temp,[[x=>x<=35,3],[x=>x<=36,1],[x=>x<=38,0],[x=>x<=39,1],[x=>true,2]]);
+      if(vals.sbp!==null)p.sbp=band(vals.sbp,[[x=>x<=90,3],[x=>x<=100,2],[x=>x<=110,1],[x=>x<=219,0],[x=>true,3]]);
+      if(vals.hr!==null)p.hr=band(vals.hr,[[x=>x<=40,3],[x=>x<=50,1],[x=>x<=90,0],[x=>x<=110,1],[x=>x<=130,2],[x=>true,3]]);
+      if(oxygen)p.oxygen=oxygen==='oxygen'?2:0;
+      if(con)p.consciousness=con==='alert'?0:3;
+      const total=Object.values(p).reduce((a,b)=>a+b,0),single=Object.values(p).some(x=>x===3);
+      const complete=missing.length===0;
+      const level=total>=7?'High risk — emergency assessment':total>=5?'Urgent clinical review':single?'Urgent review — single parameter score 3':'Low NEWS2 band — continue monitoring';
+      const recommendations=total>=7?'Escalate urgently according to local emergency/rapid-response protocol; immediate senior/critical-care review.':total>=5||single?'Urgent clinician review and increase monitoring frequency according to local protocol.':'Continue observations at the frequency required by clinical condition and local policy.';
+      out.className='apache-result '+(total>=5||single||!complete?'apache-warning':'');
+      const componentText=Object.entries(p).map(([k,v])=>`${k}: ${v}`).join(' · ');
+      if(complete){
+       out.innerHTML=`<b>NEWS2 = ${total}</b><br><b>${level}</b><div class="apache-components">${componentText}</div>${recommendations}<small>NEWS2 is an adult early-warning score. It is not APACHE II, does not diagnose sepsis, and must not delay treatment of clinical concern. Scale 2 is only for documented hypercapnic respiratory failure with a prescribed target range.</small>`;
+      }else{
+       out.innerHTML=`<b>Provisional NEWS2 subtotal: ${total} points</b><div class="apache-components">Points from available parameters: ${componentText||'No parameters scored yet'}</div><b>Incomplete — not a valid final NEWS2 score or risk category.</b><br>Missing parameters: ${missing.join(', ')}<br><small>This subtotal may underestimate deterioration. No missing parameter is assumed normal or assigned zero. Complete missing observations and recalculate before using NEWS2 escalation bands. Clinical concern always overrides the score.</small>`;
+      }
+      const patient=getCurrentPatient(),daily=getCurrentDaily();
+      if(patient&&daily){daily.news2Snapshot={total:complete?total:null,provisionalTotal:total,complete,missing,components:p,values:vals,oxygen,consciousness:con,scale,calculatedAt:new Date().toISOString()};const patients=getPatients(),pt=patients.find(x=>x.id===getCurrentPatientId()),day=parseInt(localStorage.getItem('ICU_CURRENT_DAY')||'0');if(pt&&window.ICUShift)window.ICUShift.set(pt,day,window.ICUShift.active(),daily);localStorage.setItem('ICU_PATIENTS',JSON.stringify(patients));}
+      renderEarlyDetectionGuide();
+    }
+
+
+    function apacheRenderTopScore(snapshot){
+      snapshot=snapshot||getCurrentDaily()?.apacheSnapshot||{};
+      const score=snapshot.complete===true?snapshot.calculatedScore:(snapshot.provisionalScore??null);
+      const card=document.getElementById('apacheTopScore'),detail=document.getElementById('apacheTopScoreDetails');
+      if(!card||!detail)return;
+      card.className='score-card '+(snapshot.complete===true?(score>=25?'high':score>=15?'medium':'low'):'medium');
+      card.innerHTML=`<div class="score-value">${score===null?'—':score}</div><div class="score-label">${snapshot.complete===true?'APACHE II Final Score':'APACHE II Initial Subtotal — Incomplete'}</div><div class="score-label" style="font-size:.68rem">${snapshot.complete===true?'Complete assessment':'Provisional only · not final score'}</div>`;
+      detail.className='apache-result '+(snapshot.complete===true?'':'apache-warning');
+      detail.innerHTML=snapshot.complete===true?`Final APACHE II: <b>${score}</b> · Calculated ${snapshot.calculatedAt?new Date(snapshot.calculatedAt).toLocaleString():'—'}`:`Initial subtotal: <b>${score===null?'—':score}</b><br>Missing: ${(snapshot.missing||[]).join(', ')||'Not calculated'}<br>Missing values are not assumed normal or assigned zero.`;
+    }
+    function apacheRecordAssessment(snapshot){
+      const patients=getPatients(),patient=patients.find(x=>x.id===getCurrentPatientId());
+      const day=parseInt(localStorage.getItem('ICU_CURRENT_DAY')||'0');
+      if(!patient?.dailyRecords?.[day]||!snapshot)return;
+      const daily=window.ICUShift?window.ICUShift.current(patient,day):patient.dailyRecords[day];
+      if(!Array.isArray(daily.apacheAssessmentHistory))daily.apacheAssessmentHistory=[];
+      const item={timestamp:snapshot.calculatedAt||new Date().toISOString(),score:snapshot.complete?snapshot.calculatedScore:null,provisionalScore:snapshot.provisionalScore,complete:!!snapshot.complete,missing:snapshot.missing||[],components:snapshot.components||{},values:apacheCurrentValues()};
+      const last=daily.apacheAssessmentHistory[daily.apacheAssessmentHistory.length-1];
+      if(!last||JSON.stringify({...last,timestamp:null})!==JSON.stringify({...item,timestamp:null}))daily.apacheAssessmentHistory.push(item);
+      daily.apacheAssessmentHistory=daily.apacheAssessmentHistory.slice(-100);
+      daily.apacheSnapshot=snapshot;
+      if(window.ICUShift)window.ICUShift.set(patient,day,window.ICUShift.active(),daily);
+      localStorage.setItem('ICU_PATIENTS',JSON.stringify(patients));
+    }
+    function apacheCurrentValues(){
+      const ids=['ap_age','ap_temp','ap_map','ap_hr','ap_rr','ap_pao2','ap_aado2','ap_ph','ap_hco3','ap_na','ap_k','ap_cr','ap_hct','ap_wbc','ap_gcs'];
+      const x={};ids.forEach(id=>x[id]=apVal(id));
+      x.oxyType=document.getElementById('ap_oxytype').value;
+      x.phMethod=document.getElementById('ap_phmethod').value;
+      x.arf=document.getElementById('ap_arf').value==='true';
+      x.chronic=document.getElementById('ap_chronic').value;
+      return x;
+    }
+    function apacheCaptureSample(){
+      const daily=getCurrentDaily(),patient=getCurrentPatient();
+      if(!daily||!patient)return;
+      const values=apacheCurrentValues();
+      const signature=JSON.stringify(values);
+      if(!Array.isArray(daily.apacheClinicalSamples))daily.apacheClinicalSamples=[];
+      const last=daily.apacheClinicalSamples[daily.apacheClinicalSamples.length-1];
+      if(!last||last.signature!==signature){
+        daily.apacheClinicalSamples.push({timestamp:new Date().toISOString(),signature,values});
+      }
+      const cutoff=Date.now()-24*60*60*1000;
+      daily.apacheClinicalSamples=daily.apacheClinicalSamples.filter(x=>new Date(x.timestamp).getTime()>=cutoff);
+      const patients=getPatients(),pt=patients.find(x=>x.id===getCurrentPatientId()),day=parseInt(localStorage.getItem('ICU_CURRENT_DAY')||'0');
+      if(pt&&window.ICUShift)window.ICUShift.set(pt,day,window.ICUShift.active(),daily);
+      localStorage.setItem('ICU_PATIENTS',JSON.stringify(patients));
+      renderApacheAnalytics(daily.apacheClinicalSamples);
+    }
+    function apachePoint(key,v){
+      if(v===null||v===undefined||!Number.isFinite(Number(v)))return null;
+      const x=Number(v), bands={
+       ap_temp:[[z=>z>=41,4],[z=>z>=39,3],[z=>z>=38.5,1],[z=>z>=36,0],[z=>z>=34,1],[z=>z>=32,2],[z=>z>=30,3],[z=>true,4]],
+       ap_map:[[z=>z>=160,4],[z=>z>=130,3],[z=>z>=110,2],[z=>z>=70,0],[z=>z>=50,2],[z=>true,4]],
+       ap_hr:[[z=>z>=180,4],[z=>z>=140,3],[z=>z>=110,2],[z=>z>=70,0],[z=>z>=55,2],[z=>z>=40,3],[z=>true,4]],
+       ap_rr:[[z=>z>=50,4],[z=>z>=35,3],[z=>z>=25,1],[z=>z>=12,0],[z=>z>=10,1],[z=>z>=6,2],[z=>true,4]],
+       ap_pao2:[[z=>z>70,0],[z=>z>=61,1],[z=>z>=55,3],[z=>true,4]],
+       ap_aado2:[[z=>z>=500,4],[z=>z>=350,3],[z=>z>=200,2],[z=>true,0]],
+       ap_ph:[[z=>z>=7.7,4],[z=>z>=7.6,3],[z=>z>=7.5,1],[z=>z>=7.33,0],[z=>z>=7.25,2],[z=>z>=7.15,3],[z=>true,4]],
+       ap_hco3:[[z=>z>=52,4],[z=>z>=41,3],[z=>z>=32,1],[z=>z>=22,0],[z=>z>=18,2],[z=>z>=15,3],[z=>true,4]],
+       ap_na:[[z=>z>=180,4],[z=>z>=160,3],[z=>z>=155,2],[z=>z>=150,1],[z=>z>=130,0],[z=>z>=120,2],[z=>z>=111,3],[z=>true,4]],
+       ap_k:[[z=>z>=7,4],[z=>z>=6,3],[z=>z>=5.5,1],[z=>z>=3.5,0],[z=>z>=3,1],[z=>z>=2.5,2],[z=>true,4]],
+       ap_cr:[[z=>z>=3.5,4],[z=>z>=2,3],[z=>z>=1.5,2],[z=>z>=0.6,0],[z=>true,2]],
+       ap_hct:[[z=>z>=60,4],[z=>z>=50,2],[z=>z>=46,1],[z=>z>=30,0],[z=>z>=20,2],[z=>true,4]],
+       ap_wbc:[[z=>z>=40,4],[z=>z>=20,2],[z=>z>=15,1],[z=>z>=3,0],[z=>z>=1,2],[z=>true,4]]
+      };
+      if(key==='ap_gcs')return 15-x;
+      const b=bands[key];if(!b)return null;
+      for(const [test,score] of b)if(test(x))return score;
+      return 0;
+    }
+    function apacheGetAllSamples(){
+      const patient=getCurrentPatient();if(!patient?.dailyRecords)return [];
+      const all=[];
+      patient.dailyRecords.forEach((day,di)=>{
+        const records=day.shifts?Object.entries(day.shifts):[['A',day]];
+        records.forEach(([shift,rec])=>(rec.apacheClinicalSamples||[]).forEach(sample=>{
+          const t=new Date(sample.timestamp).getTime();
+          if(Number.isFinite(t)&&t<=Date.now())all.push({...sample,shift:rec.shift||shift||'A',dayIndex:di+1,dayDate:day.date||day.admissionDate||''});
+        }));
+      });
+      return all.sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+    }
+    function apacheGetAssessments(){
+      const patient=getCurrentPatient();if(!patient?.dailyRecords)return [];
+      const all=[];
+      patient.dailyRecords.forEach((day,di)=>{
+        const records=day.shifts?Object.entries(day.shifts):[['A',day]];
+        records.forEach(([shift,rec])=>{
+          const entries=Array.isArray(rec.apacheAssessmentHistory)?rec.apacheAssessmentHistory:[];
+          entries.forEach(item=>all.push({...item,shift:rec.shift||shift||'A',dayIndex:di+1}));
+          // Legacy versions saved only apacheSnapshot. Include it if no matching history entry exists.
+          const snap=rec.apacheSnapshot;
+          if(snap&&(snap.provisionalScore!==undefined||snap.calculatedScore!==undefined)){
+            const timestamp=snap.calculatedAt||rec.updatedAt||day.date||new Date().toISOString();
+            if(!entries.some(x=>x.timestamp===timestamp))all.push({timestamp,shift:rec.shift||shift||'A',dayIndex:di+1,score:snap.calculatedScore,provisionalScore:snap.provisionalScore,complete:!!snap.complete,label:'Saved assessment'});
+          }
+        });
+      });
+      return all.sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+    }
+    function apacheRenderDayShiftTrend(){
+      const host=document.getElementById('apacheDayShiftTrend');if(!host)return;
+      const range=document.getElementById('apacheTrendRange')?.value||'day';
+      const shift=document.getElementById('apacheTrendShift')?.value||'all';
+      const metric=document.getElementById('apacheTrendMetric')?.value||'apache';
+      const type=document.getElementById('apacheTrendChartType')?.value||'line';
+      const now=Date.now(),duration={day:86400000,week:7*86400000,month:30*86400000,all:Infinity}[range];
+      const cutoff=Number.isFinite(duration)?now-duration:-Infinity;
+      let points=metric==='apache'?apacheGetAssessments().map(x=>({timestamp:x.timestamp,shift:x.shift,dayIndex:x.dayIndex,value:x.complete?(x.score??x.provisionalScore):x.provisionalScore,label:x.complete?'Final':'Provisional'})):apacheGetAllSamples().map(x=>{
+        const key={temp:'ap_temp',map:'ap_map',hr:'ap_hr',rr:'ap_rr',gcs:'ap_gcs',creatinine:'ap_cr',sodium:'ap_na',wbc:'ap_wbc'}[metric];
+        return {timestamp:x.timestamp,shift:x.shift,dayIndex:x.dayIndex,value:x.values?.[key],label:'Observed'};
+      });
+      points=points.filter(x=>Number.isFinite(Number(x.value))&&new Date(x.timestamp).getTime()>=cutoff&&(shift==='all'||String(x.shift).toUpperCase()===shift));
+      const metricNames={apache:'APACHE II score / subtotal',temp:'Temperature (°C)',map:'MAP (mmHg)',hr:'Heart rate (/min)',rr:'Respiratory rate (/min)',gcs:'GCS',creatinine:'Creatinine',sodium:'Sodium',wbc:'WBC'};
+      const unit=metricNames[metric]||metric;
+      if(!points.length){host.innerHTML=`No ${unit} records found for the selected ${range} and shift. Capture observations or assessments first.`;return;}
+      const fmt=t=>new Date(t).toLocaleString();
+      if(type==='table'){
+        host.innerHTML=`<b>${unit} · ${points.length} records</b><table style="width:100%;border-collapse:collapse;font-size:.72rem;margin-top:8px"><thead><tr><th style="text-align:left;padding:7px">Date / Time</th><th style="padding:7px">Day</th><th style="padding:7px">Shift</th><th style="padding:7px">Value</th><th style="padding:7px">Type</th></tr></thead><tbody>${points.map(x=>`<tr><td style="padding:7px;border-top:1px solid #e6edf3">${fmt(x.timestamp)}</td><td style="text-align:center">${x.dayIndex||'—'}</td><td style="text-align:center">${x.shift||'—'}</td><td style="text-align:center"><b>${Number(x.value).toFixed(2).replace(/\\.00$/,'')}</b></td><td style="text-align:center">${x.label||''}</td></tr>`).join('')}</tbody></table>`;return;
+      }
+      const vals=points.map(x=>Number(x.value)),min=Math.min(...vals),max=Math.max(...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+      const W=640,H=260,L=48,R=16,T=20,B=55,plotW=W-L-R,plotH=H-T-B;
+      const y=v=>T+(max===min?0.5:(max-v)/(max-min))*plotH;
+      const x=i=>L+(points.length===1?plotW/2:i/(points.length-1))*plotW;
+      let svg='';
+      if(['line','area'].includes(type)){
+        const coords=points.map((p,i)=>`${x(i)},${y(Number(p.value))}`).join(' ');
+        const path=`M ${points.map((p,i)=>`${x(i)} ${y(Number(p.value))}`).join(' L ')}`;
+        svg=`<polyline points="${coords}" fill="none" stroke="#1769aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${type==='area'?`<path d="${path} L ${x(points.length-1)} ${T+plotH} L ${x(0)} ${T+plotH} Z" fill="#1769aa" opacity=".18"/>`:''}${points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Number(p.value))}" r="4" fill="#1769aa"><title>${fmt(p.timestamp)} · ${p.shift} · ${p.value}</title></circle>`).join('')}`;
+      }else if(type==='bar'){
+        const bw=Math.max(5,Math.min(34,plotW/points.length*.62)),step=plotW/points.length;
+        svg=points.map((p,i)=>`<rect x="${L+i*step+(step-bw)/2}" y="${y(Number(p.value))}" width="${bw}" height="${T+plotH-y(Number(p.value))}" rx="3" fill="#269b83"><title>${fmt(p.timestamp)} · ${p.shift} · ${p.value}</title></rect>`).join('');
+      }else if(type==='histogram'){
+        const bins=Math.min(8,Math.max(3,Math.ceil(Math.sqrt(vals.length)))),span=max-min||1,counts=Array(bins).fill(0);
+        vals.forEach(v=>counts[Math.min(bins-1,Math.floor((v-min)/span*bins))]++);
+        const bw=plotW/bins;
+        svg=counts.map((c,i)=>`<rect x="${L+i*bw+3}" y="${T+plotH-c/Math.max(...counts)*plotH}" width="${bw-6}" height="${c/Math.max(...counts)*plotH}" fill="#269b83" rx="3"><title>${c} observations</title></rect><text x="${L+i*bw+bw/2}" y="${T+plotH+18}" text-anchor="middle" font-size="10">${(min+i*span/bins).toFixed(1)}</text>`).join('');
+      }else if(type==='pie'||type==='doughnut'){
+        const buckets={};
+        points.forEach(p=>{const k=metric==='apache'?(Number(p.value)>=25?'≥25':Number(p.value)>=15?'15–24':'0–14'):String(p.shift||'Unknown');buckets[k]=(buckets[k]||0)+1;});
+        const entries=Object.entries(buckets),total=entries.reduce((a,b)=>a+b[1],0),colors=['#1769aa','#269b83','#e6a23c','#d35400','#8e6bbd','#607d8b'];
+        let angle=-Math.PI/2;
+        svg=entries.map(([name,count],i)=>{const a=count/total*Math.PI*2,x1=160+110*Math.cos(angle),y1=125+110*Math.sin(angle),end=angle+a,x2=160+110*Math.cos(end),y2=125+110*Math.sin(end),large=a>Math.PI?1:0,path=`M 160 125 L ${x1} ${y1} A 110 110 0 ${large} 1 ${x2} ${y2} Z`;const el=`<path d="${path}" fill="${colors[i%colors.length]}" stroke="#fff" stroke-width="1"/>`;angle=end;return el;}).join('');
+        if(type==='doughnut')svg+=`<circle cx="160" cy="125" r="58" fill="white"/>`;
+        svg+=`<text x="160" y="122" text-anchor="middle" font-size="18" font-weight="bold">${total}</text><text x="160" y="141" text-anchor="middle" font-size="10">records</text>`;
+        svg+=entries.map(([n,c],i)=>`<rect x="315" y="${65+i*25}" width="12" height="12" fill="${colors[i%colors.length]}"/><text x="335" y="${76+i*25}" font-size="12">${n}: ${c} (${Math.round(c/total*100)}%)</text>`).join('');
+      }
+      const chart=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${type} chart for ${unit}" style="width:100%;height:auto;max-height:330px"><line x1="${L}" y1="${T+plotH}" x2="${W-R}" y2="${T+plotH}" stroke="#9aaab5"/>${type==='pie'||type==='doughnut'?svg:`<line x1="${L}" y1="${T}" x2="${L}" y2="${T+plotH}" stroke="#9aaab5"/>${svg}`}<text x="${L}" y="${H-12}" font-size="10" fill="#607d8b">${points.length>1?new Date(points[0].timestamp).toLocaleDateString():fmt(points[0].timestamp)}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="10" fill="#607d8b">${points.length>1?new Date(points[points.length-1].timestamp).toLocaleDateString():''}</text></svg>`;
+      host.innerHTML=`<b>${unit}</b> · ${points.length} records · Min ${min.toFixed(1)} · Max ${max.toFixed(1)} · Average ${avg.toFixed(1)}${chart}<small>Pie/doughnut show proportions by shift (or APACHE score band); histogram shows value distribution. Trend interpretation requires clinically comparable measurements and consistent units.</small>`;
+    }
+    function renderApacheAnalytics(samples){
+      const rows=(samples||[]).filter(x=>x.values&&new Date(x.timestamp).getTime()>=Date.now()-86400000);
+      const el=document.getElementById('apacheWindowStatus');if(!el)return;
+      const latest=rows[rows.length-1];
+      const start=rows.length?new Date(rows[0].timestamp):null;
+      el.innerHTML=`<b>Current 24-hour worst-value window:</b> ${rows.length} changed-data sample(s) recorded. ${start?'First captured: '+start.toLocaleString(): 'No samples yet.'} <br><small>Only values actually saved/entered are used. Missing data remain missing.</small>`;
+      if(!rows.length){document.getElementById('apacheWorstTable').innerHTML='<p class="empty-state">No captured observations yet. Load patient data and update the record.</p>';return;}
+      const keys=[['ap_temp','Temperature','°C'],['ap_map','MAP','mmHg'],['ap_hr','Heart rate','/min'],['ap_rr','Respiratory rate','/min'],['ap_pao2','PaO₂','mmHg'],['ap_aado2','A–a gradient','mmHg'],['ap_ph','Arterial pH',''],['ap_hco3','HCO₃','mmol/L'],['ap_na','Sodium','mEq/L'],['ap_k','Potassium','mEq/L'],['ap_cr','Creatinine','mg/dL'],['ap_hct','Hematocrit','%'],['ap_wbc','WBC','×10³/µL'],['ap_gcs','GCS','']];
+      const worst={};
+      keys.forEach(([k])=>{
+        let best=null,bestPts=-1;
+        rows.forEach(r=>{const v=r.values[k],pts=apachePoint(k,v);if(pts!==null&&pts>bestPts){best={value:v,pts,time:r.timestamp};bestPts=pts;}});
+        worst[k]=best;
+      });
+      const labelMap={ap_temp:'Temperature',ap_map:'MAP',ap_hr:'Heart rate',ap_rr:'Respiratory rate',ap_pao2:'PaO₂',ap_aado2:'A–a gradient',ap_ph:'Arterial pH',ap_hco3:'HCO₃',ap_na:'Sodium',ap_k:'Potassium',ap_cr:'Creatinine',ap_hct:'Hematocrit',ap_wbc:'WBC',ap_gcs:'GCS'};
+      document.getElementById('apacheWorstTable').innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:.75rem"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #dce8f2">Variable</th><th style="text-align:left;padding:8px;border-bottom:1px solid #dce8f2">Worst value</th><th style="text-align:left;padding:8px;border-bottom:1px solid #dce8f2">APACHE points</th></tr></thead><tbody>${keys.map(([k,n,u])=>{const w=worst[k];return `<tr><td style="padding:7px;border-bottom:1px solid #edf2f7">${n}</td><td style="padding:7px;border-bottom:1px solid #edf2f7">${w?`${w.value} ${u}`:'Not recorded'}</td><td style="padding:7px;border-bottom:1px solid #edf2f7">${w?w.pts:'—'}</td></tr>`}).join('')}</tbody></table>`;
+      const available=keys.filter(([k])=>worst[k]).length;
+      document.getElementById('apacheAnalyticsKpis').innerHTML=`<div class="apache-field"><label>Samples in window</label><div class="apache-result">${rows.length}</div></div><div class="apache-field"><label>Variables with data</label><div class="apache-result">${available} / ${keys.length}</div></div><div class="apache-field"><label>Last update</label><div class="apache-result">${new Date(latest.timestamp).toLocaleTimeString()}</div></div>`;
+      const missing=keys.filter(([k])=>!worst[k]).map(([,n])=>n);
+      const high=keys.filter(([k])=>worst[k]&&worst[k].pts>=3).map(([k,n])=>`${n} (${worst[k].value})`);
+      const analysis=[];
+      if(high.length)analysis.push(`Severely abnormal recorded physiology: ${high.join(', ')}. Reassess promptly and correlate with bedside condition.`);
+      if(missing.length)analysis.push(`Not captured in this window: ${missing.join(', ')}. Obtain/document only when clinically indicated; missing values are not normal.`);
+      if(!high.length)analysis.push('No captured variable reached 3 or 4 APACHE acute-physiology points in this sample set. This does not exclude deterioration.');
+      analysis.push('Suggested review: verify measurement units and timestamps; check oxygenation/ABG when clinically indicated; review hemodynamics, renal function, electrolytes, CBC and neurological status; document interventions and response.');
+      document.getElementById('apacheClinicalAnalysis').innerHTML=analysis.map(t=>`<p style="margin:5px 0">${t}</p>`).join('')+`<small>Clinical decision support only. APACHE II is validated using the worst values in the first 24 hours of ICU admission; this rolling window is a monitoring aid, not a validated daily mortality score.</small>`;
+      // Clinical timeline across the patient record
+      const patient=getCurrentPatient(),timeline=[];
+      (patient?.dailyRecords||[]).forEach((day,di)=>{
+        const recs=day.shifts?Object.values(day.shifts):[day];
+        recs.forEach(rec=>{
+          (rec.apacheClinicalSamples||[]).forEach(sample=>timeline.push({timestamp:sample.timestamp,shift:rec.shift||'A',day:di+1,type:'Observation update',values:sample.values}));
+          (rec.apacheAssessmentHistory||[]).forEach(item=>timeline.push({timestamp:item.timestamp,shift:rec.shift||'A',day:di+1,type:item.complete?'APACHE II assessment':'Provisional assessment',score:item.complete?item.score:item.provisionalScore,complete:item.complete}));
+        });
+      });
+      timeline.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+      document.getElementById('apacheClinicalTimeline').innerHTML=timeline.length?timeline.slice(0,12).map(t=>`<div style="padding:8px;border-bottom:1px solid #e5edf4"><b>${new Date(t.timestamp).toLocaleString()}</b> · Day ${t.day} · Shift ${t.shift}<br>${t.type}${t.score!==undefined?`: ${t.score} ${t.complete?'(final)':'(provisional)'}`:''}</div>`).join(''):'No dated events captured yet.';
+      // Visualize APACHE point burden from latest sample with simple SVG bars.
+      const latestValues=latest.values||{},visualKeys=[['ap_temp','Temp'],['ap_map','MAP'],['ap_hr','HR'],['ap_rr','RR'],['ap_pao2','PaO₂'],['ap_ph','pH'],['ap_na','Na'],['ap_k','K'],['ap_cr','Cr'],['ap_hct','Hct'],['ap_wbc','WBC'],['ap_gcs','GCS']];
+      const bars=visualKeys.map(([k,n])=>({name:n,score:apachePoint(k,latestValues[k])})).filter(x=>x.score!==null);
+      const maxBar=Math.max(4,...bars.map(x=>x.score));
+      document.getElementById('apacheDataVisualization').innerHTML=bars.length?`<div style="display:grid;gap:8px">${bars.map(b=>`<div style="display:grid;grid-template-columns:50px 1fr 28px;gap:8px;align-items:center;font-size:.72rem"><span>${b.name}</span><div style="height:12px;background:#edf2f7;border-radius:10px;overflow:hidden"><div style="height:100%;width:${b.score/maxBar*100}%;background:${b.score>=3?'#d35400':b.score>=1?'#e6a23c':'#27ae60'}"></div></div><b>${b.score}</b></div>`).join('')}</div><small>Component point burden from latest saved sample only; missing components are omitted.</small>`:'No scored variables available for visualization.';
+      // Compare first and latest recorded component points to identify trends.
+      const firstSample=rows[0],lastSample=rows[rows.length-1],signals=[];
+      if(rows.length>1){
+        visualKeys.forEach(([k,n])=>{
+          const a=apachePoint(k,firstSample.values[k]),b=apachePoint(k,lastSample.values[k]);
+          if(a!==null&&b!==null&&a!==b)signals.push(`${n}: ${b>a?'worsening':'improving'} (${a} → ${b} APACHE points)`);
+        });
+      }
+      document.getElementById('apacheTrendSignals').innerHTML=signals.length?signals.map(x=>`<div style="padding:5px 0">• ${x}</div>`).join(''):'Insufficient repeated comparable measurements to determine direction. No trend should be inferred from a single sample.';
+      // Assessment history across all saved day/shift records
+      const history=[];
+      (patient?.dailyRecords||[]).forEach((day,di)=>(day.shifts?Object.values(day.shifts):[day]).forEach(rec=>(rec.apacheAssessmentHistory||[]).forEach(item=>history.push({...item,day:di+1,shift:rec.shift||'A'}))));
+      history.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+      document.getElementById('apacheAssessmentHistory').innerHTML=history.length?`<table style="width:100%;border-collapse:collapse;font-size:.72rem"><thead><tr><th style="text-align:left;padding:7px">Time</th><th style="text-align:left;padding:7px">Day/Shift</th><th style="text-align:left;padding:7px">Result</th><th style="text-align:left;padding:7px">Status</th></tr></thead><tbody>${history.slice(0,30).map(h=>`<tr><td style="padding:7px;border-bottom:1px solid #edf2f7">${new Date(h.timestamp).toLocaleString()}</td><td style="padding:7px;border-bottom:1px solid #edf2f7">${h.day}/${h.shift}</td><td style="padding:7px;border-bottom:1px solid #edf2f7">${h.complete?h.score:h.provisionalScore??'—'}</td><td style="padding:7px;border-bottom:1px solid #edf2f7">${h.complete?'Final':'Provisional'}</td></tr>`).join('')}</tbody></table>`:'No saved APACHE assessments yet.';
+      // Populate calculator with the most abnormal available values for the active 24h window.
+      keys.forEach(([k])=>{if(worst[k]&&document.getElementById(k))document.getElementById(k).value=worst[k].value;});
+      if(worst.ap_pao2&&!worst.ap_aado2)document.getElementById('ap_oxytype').value='paO2';
+      if(worst.ap_aado2&&!worst.ap_pao2)document.getElementById('ap_oxytype').value='aado2';
+      if(worst.ap_ph&&!worst.ap_hco3)document.getElementById('ap_phmethod').value='ph';
+      if(worst.ap_hco3&&!worst.ap_ph)document.getElementById('ap_phmethod').value='hco3';
+      apacheRenderDayShiftTrend();
+    }
+    function updateApacheAnalytics(){
+      const daily=getCurrentDaily();if(!daily)return;
+      apacheCaptureSample();
+      renderApacheAnalytics(apacheGetAllSamples());
+      apacheRenderDayShiftTrend();
+    }
+
+    function apVal(id){const e=document.getElementById(id);return e&&e.value.trim()!==''?Number(e.value):null;}
+    function apBand(x, bands){for(const [test,score] of bands)if(test(x))return score;return 0;}
+    function populateApacheFields(){
+      const d=getCurrentDaily()||{},pt=getCurrentPatient()||{},v=d.vitals||{},i=d.investigations||{},n=d.neuro||{},a=d.apacheSnapshot||{};
+      const bp=String(v.bp||v.bloodPressure||'').split('/');
+      const calcMap=(bp.length===2&&Number.isFinite(Number(bp[0]))&&Number.isFinite(Number(bp[1])))?Number(bp[1])+(Number(bp[0])-Number(bp[1]))/3:null;
+      const first=(...vals)=>{for(const x of vals){if(x!==undefined&&x!==null&&String(x).trim()!==''&&Number.isFinite(Number(x)))return x;}return '';};
+      const age=first(pt.age,pt.patientAge,a.age);
+      const map=first(v.map,v.MAP,calcMap);
+      const values={
+       ap_age:age,ap_temp:first(v.temp,v.temperature,a.temp),ap_map:map,
+       ap_hr:first(v.hr,v.heartRate,v.pulse,a.hr),ap_rr:first(v.rr,v.respiratoryRate,a.rr),
+       ap_pao2:first(i['pO2 (mmHg)'],i['PaO2 (mmHg)'],i['PaO₂ (mmHg)'],a.oxyType==='paO2'?a.oxyVal:null),
+       ap_aado2:first(i['A-a gradient (mmHg)'],i['A–a gradient (mmHg)'],i['Alveolar-arterial gradient'],a.oxyType==='aado2'?a.oxyVal:null),
+       ap_ph:first(i['pH'],i['Arterial pH'],a.ph),ap_hco3:first(i['HCO3 (mmol/L)'],i['HCO3'],i['Bicarbonate'],a.hco3),
+       ap_na:first(i['Sodium (mEq/L)'],i['Sodium (mmol/L)'],i['Na'],a.na),
+       ap_k:first(i['Potassium (mEq/L)'],i['Potassium (mmol/L)'],i['K'],a.k),
+       ap_cr:first(i['Creatinine (mg/dL)'],i['Creatinine'],a.cr),
+       ap_hct:first(i['Hematocrit (%)'],i['HCT (%)'],i['Hematocrit'],a.hct),
+       ap_wbc:first(i['WBC (x10³/µL)'],i['WBC (×10³/µL)'],i['WBC'],a.wbc),
+       ap_gcs:first(n.gcsTotal,(n.gcsE!==undefined&&n.gcsV!==undefined&&n.gcsM!==undefined?(Number(n.gcsE)+Number(n.gcsV)+Number(n.gcsM)):null),a.gcs)
+      };
+      // If no neurological assessment exists, do not assume a normal GCS.
+      if(!n.gcsTotal&&n.gcsE===undefined&&n.gcsV===undefined&&n.gcsM===undefined&&a.gcs===undefined)values.ap_gcs='';
+      Object.entries(values).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val??'';});
+      // Select method according to the data actually available.
+      if(values.ap_ph!=='')document.getElementById('ap_phmethod').value='ph';
+      else if(values.ap_hco3!=='')document.getElementById('ap_phmethod').value='hco3';
+      if(values.ap_aado2!==''&&values.ap_pao2==='')document.getElementById('ap_oxytype').value='aado2';
+      else document.getElementById('ap_oxytype').value='paO2';
+      document.getElementById('ap_arf').value=String(!!a.arf);
+      document.getElementById('ap_chronic').value=a.chronicCat||'none';
+      const count=Object.values(values).filter(x=>x!=='').length;
+      const status=document.getElementById('apacheAutoStatus');
+      if(status)status.innerHTML=`<b>Auto-sync complete:</b> ${count} of 13 clinical inputs found in the selected patient record. Values were loaded from saved observations/laboratory results; verify the first-24-hour worst values before accepting.`;
+      renderApacheMissingGuide();
+    }
+    function renderApacheMissingGuide(){
+      const fields=[
+       ['ap_age','Age','Confirm patient age in Patient Identity.'],
+       ['ap_temp','Temperature','Record temperature in Vital Signs.'],
+       ['ap_map','Mean arterial pressure (MAP)','Enter MAP in Vital Signs, or ensure systolic/diastolic BP is saved so MAP can be calculated.'],
+       ['ap_hr','Heart rate','Record HR/pulse in Vital Signs.'],
+       ['ap_rr','Respiratory rate','Record RR in Vital Signs.'],
+       [document.getElementById('ap_oxytype')?.value==='aado2'?'ap_aado2':'ap_pao2',document.getElementById('ap_oxytype')?.value==='aado2'?'A–a gradient':'PaO₂ / oxygenation',document.getElementById('ap_oxytype')?.value==='aado2'?'For FiO₂ >0.50, obtain ABG (PaO₂ and PaCO₂), document FiO₂, and calculate/enter the A–a gradient using the correct barometric pressure.':'Request ABG: PaO₂. Document FiO₂; APACHE II uses PaO₂ when FiO₂ ≤0.50.'],
+       ['ap_ph','Arterial pH or HCO₃','Request ABG (pH); if ABG is unavailable, use measured serum bicarbonate (HCO₃) and select that method.'],
+       ['ap_na','Sodium','Request serum electrolytes: Na⁺.'],
+       ['ap_k','Potassium','Request serum electrolytes: K⁺.'],
+       ['ap_cr','Creatinine','Request renal function test (RFT): serum creatinine.'],
+       ['ap_hct','Hematocrit','Request CBC: hematocrit (Hct).'],
+       ['ap_wbc','White blood cell count','Request CBC: WBC count.'],
+       ['ap_gcs','Glasgow Coma Scale','Assess and enter GCS (E + V + M) in Neurological assessment.']
+      ];
+      const missing=fields.filter(([id])=>{const e=document.getElementById(id);return !e||e.value.trim()==='';});
+      const box=document.getElementById('apacheMissingGuide');if(!box)return;
+      if(!missing.length){box.className='apache-result';box.innerHTML='<b>Required data fields found.</b><br>Confirm the oxygenation method, chronic health classification and first-24-hour worst values, then calculate.';return;}
+      box.className='apache-result apache-warning';
+      box.innerHTML=`<b>Missing data — investigations / actions to consider (${missing.length})</b><ol style="padding-left:22px;margin:8px 0">${missing.map(([id,name,how])=>`<li style="margin:7px 0"><b>${name}</b><br>${how}<br><a href="investigation.html" style="color:#176987;font-weight:700">Open Investigations</a> · <a href="PatientIdentity.html" style="color:#176987;font-weight:700">Patient Identity</a></li>`).join('')}</ol><small>After entering results in the relevant page, return here and tap “Reload from patient record” to sync and recalculate. This is a checklist, not an instruction to order every test; use clinical indication and local protocol.</small>`;
+    }
+    function calculateApacheII(){
+      const ids=['ap_age','ap_temp','ap_map','ap_hr','ap_rr','ap_na','ap_k','ap_cr','ap_hct','ap_wbc','ap_gcs'];
+      const v=Object.fromEntries(ids.map(id=>[id,apVal(id)]));
+      const oxyType=document.getElementById('ap_oxytype').value,phMethod=document.getElementById('ap_phmethod').value;
+      const oxy=apVal(oxyType==='paO2'?'ap_pao2':'ap_aado2'),acid=apVal(phMethod==='ph'?'ap_ph':'ap_hco3');
+      const labels={ap_age:'Age',ap_temp:'Temperature',ap_map:'Mean arterial pressure',ap_hr:'Heart rate',ap_rr:'Respiratory rate',ap_na:'Sodium',ap_k:'Potassium',ap_cr:'Creatinine',ap_hct:'Hematocrit',ap_wbc:'WBC',ap_gcs:'GCS'};
+      const missing=ids.filter(id=>v[id]===null).map(id=>labels[id]).concat(oxy===null?[oxyType==='paO2'?'PaO₂':'A–a gradient']:[],acid===null?[phMethod==='ph'?'Arterial pH':'HCO₃']:[]);
+      const result=document.getElementById('apacheResult');
+      if((v.ap_gcs!==null&&(v.ap_gcs<3||v.ap_gcs>15))||(v.ap_age!==null&&(v.ap_age<0||v.ap_age>120))){
+        result.className='apache-result apache-warning';result.textContent='Check age (0–120 years) and GCS (3–15) ranges.';return;
+      }
+      const arf=document.getElementById('ap_arf').value==='true',chronic=document.getElementById('ap_chronic').value;
+      const p={};
+      const put=(key,id,fn)=>{if(v[id]!==null)p[key]=fn(v[id]);};
+      put('temperature','ap_temp',x=>apBand(x,[[x=>x>=41,4],[x=>x>=39,3],[x=>x>=38.5,1],[x=>x>=36,0],[x=>x>=34,1],[x=>x>=32,2],[x=>x>=30,3],[x=>true,4]]));
+      put('MAP','ap_map',x=>apBand(x,[[x=>x>=160,4],[x=>x>=130,3],[x=>x>=110,2],[x=>x>=70,0],[x=>x>=50,2],[x=>true,4]]));
+      put('heartRate','ap_hr',x=>apBand(x,[[x=>x>=180,4],[x=>x>=140,3],[x=>x>=110,2],[x=>x>=70,0],[x=>x>=55,2],[x=>x>=40,3],[x=>true,4]]));
+      put('respiratoryRate','ap_rr',x=>apBand(x,[[x=>x>=50,4],[x=>x>=35,3],[x=>x>=25,1],[x=>x>=12,0],[x=>x>=10,1],[x=>x>=6,2],[x=>true,4]]));
+      if(oxy!==null)p.oxygenation=oxyType==='paO2'?apBand(oxy,[[x=>x>70,0],[x=>x>=61,1],[x=>x>=55,3],[x=>true,4]]):apBand(oxy,[[x=>x>=500,4],[x=>x>=350,3],[x=>x>=200,2],[x=>true,0]]);
+      if(acid!==null)p.acidBase=phMethod==='ph'?apBand(acid,[[x=>x>=7.7,4],[x=>x>=7.6,3],[x=>x>=7.5,1],[x=>x>=7.33,0],[x=>x>=7.25,2],[x=>x>=7.15,3],[x=>true,4]]):apBand(acid,[[x=>x>=52,4],[x=>x>=41,3],[x=>x>=32,1],[x=>x>=22,0],[x=>x>=18,2],[x=>x>=15,3],[x=>true,4]]);
+      put('sodium','ap_na',x=>apBand(x,[[x=>x>=180,4],[x=>x>=160,3],[x=>x>=155,2],[x=>x>=150,1],[x=>x>=130,0],[x=>x>=120,2],[x=>x>=111,3],[x=>true,4]]));
+      put('potassium','ap_k',x=>apBand(x,[[x=>x>=7,4],[x=>x>=6,3],[x=>x>=5.5,1],[x=>x>=3.5,0],[x=>x>=3,1],[x=>x>=2.5,2],[x=>true,4]]));
+      put('creatinine','ap_cr',x=>apBand(x,[[x=>x>=3.5,4],[x=>x>=2,3],[x=>x>=1.5,2],[x=>x>=0.6,0],[x=>true,2]])*(arf?2:1));
+      put('hematocrit','ap_hct',x=>apBand(x,[[x=>x>=60,4],[x=>x>=50,2],[x=>x>=46,1],[x=>x>=30,0],[x=>x>=20,2],[x=>true,4]]));
+      put('WBC','ap_wbc',x=>apBand(x,[[x=>x>=40,4],[x=>x>=20,2],[x=>x>=15,1],[x=>x>=3,0],[x=>x>=1,2],[x=>true,4]]));
+      put('GCS','ap_gcs',x=>15-x);
+      if(v.ap_age!==null)p.age=apBand(v.ap_age,[[x=>x>=75,6],[x=>x>=65,5],[x=>x>=55,3],[x=>x>=45,2],[x=>true,0]]);
+      if(chronic==='none')p.chronicHealth=0;else if(chronic==='elective')p.chronicHealth=2;else if(chronic==='nonoperative')p.chronicHealth=5;
+      const acuteKeys=['temperature','MAP','heartRate','respiratoryRate','oxygenation','acidBase','sodium','potassium','creatinine','hematocrit','WBC','GCS'];
+      const acute=acuteKeys.reduce((sum,k)=>sum+(p[k]??0),0);
+      const acuteMissing=acuteKeys.filter(k=>p[k]===undefined);
+      const allComplete=missing.length===0&&p.chronicHealth!==undefined;
+      const total=allComplete?acute+p.age+p.chronicHealth:null;
+      const snapshot={...v,oxyType,oxyVal:oxy,phMethod,ph:phMethod==='ph'?acid:null,hco3:phMethod==='hco3'?acid:null,arf,chronicCat:chronic,components:p,apsScore:acute,agePoints:p.age??null,chronicPoints:p.chronicHealth??null,calculatedScore:total,provisionalScore:acute+(p.age??0)+(p.chronicHealth??0),missing,acuteMissing,complete:allComplete,calculatedAt:new Date().toISOString()};
+      const patients=getPatients(),patient=patients.find(x=>x.id===getCurrentPatientId()),day=parseInt(localStorage.getItem('ICU_CURRENT_DAY')||'0');
+      if(!patient?.dailyRecords?.[day]){result.className='apache-result apache-warning';result.textContent='No active patient/day record. Score not saved.';return;}
+      if(window.ICUShift) window.ICUShift.current(patient,day).apacheSnapshot=snapshot; else patient.dailyRecords[day].apacheSnapshot=snapshot;
+      localStorage.setItem('ICU_PATIENTS',JSON.stringify(patients));
+      apacheRecordAssessment(snapshot); apacheRenderTopScore(snapshot);
+      apacheRenderDayShiftTrend();
+      result.className='apache-result '+(allComplete?'':'apache-warning');
+      const componentText=Object.entries(p).map(([k,x])=>`${k}: ${x}`).join(' · ');
+      if(allComplete){
+        result.innerHTML=`<b>APACHE II = ${total} points</b><div class="apache-components">Acute Physiology: ${acute} + Age: ${p.age} + Chronic Health: ${p.chronicHealth}<br>${componentText}</div><small>Complete score saved to current patient. Mortality prediction requires diagnosis-specific calibration.</small>`;
+      }else{
+        result.innerHTML=`<b>Provisional APACHE II subtotal: ${snapshot.provisionalScore} points</b><div class="apache-components">Acute physiology points from entered values: ${acute}<br>Age points: ${p.age??'Not scored'} · Chronic health points: ${p.chronicHealth??'Not scored'}<br>${componentText||'No components scored yet'}</div><b>Incomplete — not a valid final APACHE II score.</b><br>Missing values: ${missing.join(', ')||'None'}<br>Unscored acute physiology components: ${acuteMissing.join(', ')}<br><small>Saved as provisional only. Missing values were not assumed normal or assigned zero. Enter the missing data and recalculate for the final score.</small>`;
+      }
+      renderApacheMissingGuide(); renderSummary();
+    }
+
+    window.updateABG = updateABG;
+    window.updateSOFA = updateSOFA;
+    
+    document.getElementById('refreshSummaryBtn')?.addEventListener('click', refreshFromInvestigations);
+    document.getElementById('saveEditsBtn')?.addEventListener('click', saveToRecord);
+    document.getElementById('exportPdfBtn')?.addEventListener('click', exportFullReport);
+    document.getElementById('printSummaryBtn')?.addEventListener('click', () => window.print());
+    
+    window.addEventListener('storage', () => loadData());
+    window.addEventListener('DOMContentLoaded', () => window.ICUStorageReady.then(() => {
+      loadData();
+      populateApacheFields();
+      apacheRenderTopScore(getCurrentDaily()?.apacheSnapshot);
+      updateApacheAnalytics();
+      calculateApacheII();
+      document.getElementById('apacheCalculateBtn')?.addEventListener('click', () => { apacheCaptureSample(); calculateApacheII(); });
+      document.querySelectorAll('.apache-editor input,.apache-editor select').forEach(el=>el.addEventListener('input',renderApacheMissingGuide));
+      document.getElementById('apacheRefreshBtn')?.addEventListener('click', () => { populateApacheFields(); updateApacheAnalytics(); calculateApacheII(); });
+      document.getElementById('apacheCaptureBtn')?.addEventListener('click', () => { apacheCaptureSample(); calculateApacheII(); });
+      document.getElementById('apacheCaptureActionBtn')?.addEventListener('click', () => { populateApacheFields(); updateApacheAnalytics(); calculateApacheII(); });
+      document.getElementById('apacheAnalyticsRefreshBtn')?.addEventListener('click', updateApacheAnalytics);
+      ['apacheTrendRange','apacheTrendShift','apacheTrendMetric','apacheTrendChartType'].forEach(id=>document.getElementById(id)?.addEventListener('change',apacheRenderDayShiftTrend));
+      document.getElementById('apachePrintBtn')?.addEventListener('click', () => window.print());
+      setInterval(() => { updateApacheAnalytics(); }, 60000);
+    }));
+</script>
+</body>
+</html>

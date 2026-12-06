@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>ICU Nexus | Pharmacy Medication Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2fa 0%, #e2eaf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 16px;
+            color: #1a2c3e;
+            min-height: 100vh;
+        }
+        .page-container { max-width: 1400px; margin: 0 auto; }
+        
+        .module-header {
+            background: linear-gradient(135deg, #0a2e42 0%, #134e6b 100%);
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.35); }
+        
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eef3fc;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #134e6b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c9cd4;
+            padding-left: 12px;
+        }
+        
+        .context-info {
+            background: #f0f6fc;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.75rem;
+        }
+        .sync-badge { background: #e8f0fe; border-radius: 40px; padding: 6px 12px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; color: #1f6e8c; }
+        
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filter-bar button { white-space: nowrap; }
+        
+        button {
+            background: linear-gradient(135deg, #1f6e8c, #185f7a);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(31,110,140,0.3); }
+        .btn-outline { background: transparent; border: 1px solid #cbdde9; color: #1f6e8c; }
+        .btn-outline:hover { background: #eef3fc; transform: none; }
+        .btn-success { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .btn-warning { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .btn-small { padding: 6px 12px; font-size: 0.7rem; }
+        
+        .status-badge {
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-given { background: #e0f7e8; color: #1e7b48; }
+        .status-pending { background: #fff3e0; color: #c45c00; }
+        
+        .medication-card {
+            background: #f9fbfe;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2c9cd4;
+            transition: 0.1s;
+        }
+        .medication-card.given-row { background: #e8f5e9; opacity: 0.9; }
+        .med-number {
+            font-weight: 800;
+            color: #1f6e8c;
+            background: #e8f0fe;
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            text-align: center;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .med-name { font-weight: 700; font-size: 1rem; color: #134e6b; }
+        .med-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #5f7f9a;
+        }
+        .med-detail span { display: inline-flex; align-items: center; gap: 4px; }
+        .clinical-note {
+            background: #fff9c4;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin: 8px 0;
+        }
+        .action-buttons { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .given-info {
+            font-size: 0.7rem;
+            color: #1e7b48;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #c8e6d9;
+        }
+        
+        .desktop-table { display: none; overflow-x: auto; }
+        .med-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            min-width: 700px;
+        }
+        .med-table th, .med-table td {
+            border: 1px solid #e2edf5;
+            padding: 12px 10px;
+            vertical-align: middle;
+            text-align: left;
+        }
+        .med-table th { background: linear-gradient(135deg, #f1f6fc, #eaf2f8); font-weight: 700; color: #134e6b; }
+        .med-table tr.given-row { background: #e8f5e9; }
+        
+        .summary-bar {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: #eef2fa;
+            border-radius: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            justify-content: center;
+        }
+        
+        .empty-state { text-align: center; padding: 40px 20px; color: #8aaec0; }
+        
+        @media (min-width: 768px) {
+            body { padding: 20px; }
+            .card { padding: 24px; }
+            .medication-card { display: none; }
+            .desktop-table { display: block; }
+        }
+        
+        @media print {
+            .module-header, .back-btn, .filter-bar, .action-buttons, .summary-bar { display: none; }
+            .desktop-table { display: block; }
+            .medication-card { display: none; }
+        }
+    </style>
+    <script src="ICUStorage.js"></script>
+</head>
+<body>
+<div class="page-container">
+    <div class="module-header">
+        <div><i class="fas fa-prescription-bottle" style="font-size: 1.4rem;"></i> <strong style="font-size: 1.2rem;">Pharmacy Orders</strong><br><span style="font-size: 0.65rem;">Mark given / not given</span></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="context-info">
+        <span><i class="fas fa-user-circle"></i> <span id="displayPatientName">—</span> (MRN: <span id="displayMRN">—</span>)</span>
+        <span><i class="fas fa-calendar-week"></i> Day: <span id="displayDayDate">—</span></span>
+        <span><i class="fas fa-chart-line"></i> <span id="displayShift">—</span></span>
+        <span class="sync-badge"><i class="fas fa-sync-alt"></i> Live sync</span>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-pills"></i> Medication Orders</div>
+        <div class="filter-bar">
+            <button id="filterAllBtn" class="btn-outline"><i class="fas fa-list"></i> All</button>
+            <button id="filterPendingBtn" class="btn-outline"><i class="fas fa-hourglass-half"></i> Not Given</button>
+            <button id="filterGivenBtn" class="btn-outline"><i class="fas fa-check-circle"></i> Given</button>
+            <button id="refreshBtn" class="btn-outline"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        
+        <div id="mobileCardView"></div>
+        <div class="desktop-table" id="desktopTableView"></div>
+        <div id="summaryBar" class="summary-bar"></div>
+    </div>
+</div>
+
+<script>
+    // ==================== FIXED PHARMACY MODULE ====================
+    let medicationItems = [];
+    let currentFilter = 'all';
+    let patientNameCache = {};
+
+    function getPatients() { return JSON.parse(localStorage.getItem("ICU_PATIENTS") || "[]"); }
+    function getCurrentPatientId() { 
+        let id = localStorage.getItem("ICU_CURRENT_PATIENT");
+        if (!id && getPatients().length) id = getPatients()[0].id; 
+        return id; 
+    }
+    function getCurrentPatient() { return getPatients().find(p => p.id === getCurrentPatientId()); }
+    function getCurrentDayIndex() { return parseInt(localStorage.getItem("ICU_CURRENT_DAY") || "0"); }
+    function getCurrentDaily() { let p = getCurrentPatient(); if(window.ICUShift) return window.ICUShift.current(p,getCurrentDayIndex()); if(p && p.dailyRecords) return p.dailyRecords[getCurrentDayIndex()]; return null; }
+    
+    function getPatientNameById(pid) {
+        if (patientNameCache[pid]) return patientNameCache[pid];
+        const patients = getPatients();
+        const p = patients.find(p => p.id == pid);
+        patientNameCache[pid] = p?.name || "Unknown";
+        return patientNameCache[pid];
+    }
+    
+    function getPatientMRNById(pid) {
+        const patients = getPatients();
+        const p = patients.find(p => p.id == pid);
+        return p?.fileNo || "—";
+    }
+
+    // Generate a stable ID based on order ID and medication index
+    function generateStableId(orderId, medIndex, drugName) {
+        return `pharm_${orderId}_${medIndex}_${drugName.replace(/\s/g, '_')}`;
+    }
+
+    function extractMedicationsFromOrders() {
+        const allOrders = JSON.parse(localStorage.getItem("ICU_ORDERS") || "[]");
+        const currentPatientId = getCurrentPatientId();
+        const patientOrders = allOrders.filter(o => o.patientId === currentPatientId);
+        let extractedMeds = [];
+        
+        for (let order of patientOrders) {
+            // Extract structured medication
+            if (order.medication && order.medication.drug && order.medication.drug.trim() !== "") {
+                const med = order.medication;
+                const stableId = generateStableId(order.id, 0, med.drug);
+                extractedMeds.push({
+                    id: stableId,
+                    sourceOrderId: order.id,
+                    orderDate: order.date || order.orderDate,
+                    orderTime: order.time || order.orderTime,
+                    doctorName: order.signedBy || order.doctorSign || 'Doctor',
+                    medicationName: med.drug,
+                    dosage: med.dose || '',
+                    frequency: med.freq || '',
+                    route: med.route || '',
+                    duration: med.duration || '',
+                    specialInstructions: med.special || '',
+                    fullText: `${med.drug} ${med.dose || ''} ${med.freq || ''} ${med.route ? '('+med.route+')' : ''} ${med.duration ? '×'+med.duration : ''}`.trim(),
+                    clinicalContext: order.clinicalSummary || '',
+                    nursingNotes: order.nursingNotes || '',
+                    status: 'pending',
+                    givenBy: '',
+                    givenAt: null,
+                    givenNotes: ''
+                });
+            }
+            
+            // Also check doctorOrders text field
+            if (order.doctorOrders && order.doctorOrders !== '—' && !order.medication?.drug) {
+                const stableId = generateStableId(order.id, 0, 'text_order');
+                extractedMeds.push({
+                    id: stableId,
+                    sourceOrderId: order.id,
+                    orderDate: order.date || order.orderDate,
+                    orderTime: order.time || order.orderTime,
+                    doctorName: order.signedBy || order.doctorSign || 'Doctor',
+                    medicationName: "Medication Order",
+                    dosage: '',
+                    frequency: '',
+                    route: '',
+                    duration: '',
+                    specialInstructions: '',
+                    fullText: order.doctorOrders.substring(0, 150),
+                    clinicalContext: order.clinicalSummary || '',
+                    nursingNotes: order.nursingNotes || '',
+                    status: 'pending',
+                    givenBy: '',
+                    givenAt: null,
+                    givenNotes: ''
+                });
+            }
+        }
+        
+        // Remove duplicates by ID (keep first occurrence)
+        const uniqueMap = new Map();
+        for (let med of extractedMeds) {
+            if (!uniqueMap.has(med.id)) {
+                uniqueMap.set(med.id, med);
+            }
+        }
+        
+        return Array.from(uniqueMap.values());
+    }
+    
+    function loadPharmacyStatuses() { 
+        const saved = localStorage.getItem("ICU_PHARMACY_STATUSES");
+        return saved ? JSON.parse(saved) : {}; 
+    }
+    
+    function savePharmacyStatuses(statuses) { 
+        localStorage.setItem("ICU_PHARMACY_STATUSES", JSON.stringify(statuses)); 
+    }
+    
+    function buildMedicationList() {
+        const extracted = extractMedicationsFromOrders();
+        const savedStatuses = loadPharmacyStatuses();
+        
+        // Merge saved statuses into extracted medications
+        const merged = extracted.map(med => {
+            const saved = savedStatuses[med.id];
+            if (saved) {
+                return { ...med, ...saved };
+            }
+            return med;
+        });
+        
+        // Sort: pending first, then given (newest given first)
+        merged.sort((a, b) => {
+            if (a.status === 'pending' && b.status === 'given') return -1;
+            if (a.status === 'given' && b.status === 'pending') return 1;
+            if (a.status === 'given' && b.status === 'given') {
+                return (b.givenAt || '').localeCompare(a.givenAt || '');
+            }
+            return 0;
+        });
+        
+        return merged;
+    }
+    
+    function refreshMedications() { 
+        medicationItems = buildMedicationList(); 
+        renderAll(); 
+    }
+    
+    function markAsGiven(medId) {
+        // Find by ID to ensure we get the current state
+        const med = medicationItems.find(m => m.id === medId);
+        if (!med) {
+            console.error("Medication not found:", medId);
+            showToast("Error: Medication not found");
+            return;
+        }
+        
+        const pharmacistName = prompt("Enter pharmacist/nurse name:", "Pharmacist");
+        if (!pharmacistName) return;
+        
+        const notes = prompt("Administration notes (optional):", "");
+        
+        // Update the medication object
+        med.status = 'given';
+        med.givenBy = pharmacistName;
+        med.givenAt = new Date().toISOString();
+        med.givenNotes = notes || '';
+        
+        // Save to localStorage
+        const savedStatuses = loadPharmacyStatuses();
+        savedStatuses[med.id] = {
+            status: med.status,
+            givenBy: med.givenBy,
+            givenAt: med.givenAt,
+            givenNotes: med.givenNotes
+        };
+        savePharmacyStatuses(savedStatuses);
+        
+        // Also update daily record for consistency
+        const daily = getCurrentDaily();
+        if (daily) {
+            if (!daily.pharmacyMeds) daily.pharmacyMeds = [];
+            const existingIndex = daily.pharmacyMeds.findIndex(m => m.id === med.id);
+            const record = {
+                id: med.id,
+                medicationName: med.medicationName,
+                dosage: med.dosage,
+                fullText: med.fullText,
+                status: 'given',
+                givenBy: pharmacistName,
+                givenAt: med.givenAt,
+                givenNotes: notes
+            };
+            if (existingIndex >= 0) {
+                daily.pharmacyMeds[existingIndex] = record;
+            } else {
+                daily.pharmacyMeds.push(record);
+            }
+            const patients = getPatients();
+            const patient = patients.find(p => p.id === getCurrentPatientId());
+            if (patient && patient.dailyRecords) {
+                const dayIdx = getCurrentDayIndex();
+                if(window.ICUShift) window.ICUShift.set(patient,dayIdx,window.ICUShift.active(),daily); else patient.dailyRecords[dayIdx] = daily;
+                localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+            }
+        }
+        
+        refreshMedications();
+        showToast(`✅ "${med.medicationName}" marked as GIVEN by ${pharmacistName}`);
+    }
+    
+    function markAsNotGiven(medId) {
+        const med = medicationItems.find(m => m.id === medId);
+        if (!med) return;
+        
+        if (med.status === 'pending') {
+            showToast("This medication is already NOT GIVEN");
+            return;
+        }
+        
+        if (confirm(`Mark "${med.medicationName}" as NOT GIVEN? This will clear the given status.`)) {
+            med.status = 'pending';
+            med.givenBy = '';
+            med.givenAt = null;
+            med.givenNotes = '';
+            
+            const savedStatuses = loadPharmacyStatuses();
+            delete savedStatuses[med.id];
+            savePharmacyStatuses(savedStatuses);
+            
+            // Update daily record
+            const daily = getCurrentDaily();
+            if (daily && daily.pharmacyMeds) {
+                const idx = daily.pharmacyMeds.findIndex(m => m.id === med.id);
+                if (idx !== -1) {
+                    daily.pharmacyMeds.splice(idx, 1);
+                    const patients = getPatients();
+                    const patient = patients.find(p => p.id === getCurrentPatientId());
+                    if (patient && patient.dailyRecords) {
+                        const dayIdx = getCurrentDayIndex();
+                        if(window.ICUShift) window.ICUShift.set(patient,dayIdx,window.ICUShift.active(),daily); else patient.dailyRecords[dayIdx] = daily;
+                        localStorage.setItem("ICU_PATIENTS", JSON.stringify(patients));
+                    }
+                }
+            }
+            
+            refreshMedications();
+            showToast(`⏸️ "${med.medicationName}" marked as NOT GIVEN`);
+        }
+    }
+    
+    function getFilteredMeds() {
+        if (currentFilter === 'pending') return medicationItems.filter(m => m.status === 'pending');
+        if (currentFilter === 'given') return medicationItems.filter(m => m.status === 'given');
+        return medicationItems;
+    }
+    
+    function formatDate(dateStr) { 
+        if (!dateStr) return '—'; 
+        try { 
+            return new Date(dateStr).toLocaleString(); 
+        } catch(e) { 
+            return dateStr; 
+        } 
+    }
+    
+    function escapeHtml(str) { 
+        if (!str) return ''; 
+        return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;')); 
+    }
+    
+    function renderMobileCards() {
+        const container = document.getElementById('mobileCardView');
+        const filtered = getFilteredMeds();
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-prescription"></i> No medication orders</div>';
+            return;
+        }
+        let html = '';
+        filtered.forEach((med, idx) => {
+            const isGiven = med.status === 'given';
+            html += `<div class="medication-card ${isGiven ? 'given-row' : ''}" data-med-id="${med.id}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <span class="med-number">${idx + 1}</span>
+                            <span class="status-badge ${isGiven ? 'status-given' : 'status-pending'}">
+                                ${isGiven ? '<i class="fas fa-check-circle"></i> GIVEN' : '<i class="fas fa-hourglass-half"></i> NOT GIVEN'}
+                            </span>
+                        </div>
+                        <div class="med-name" style="margin-top: 8px;">${escapeHtml(med.medicationName)}</div>
+                        <div class="med-detail">
+                            <span><i class="fas fa-capsules"></i> ${escapeHtml(med.dosage || '—')}</span>
+                            <span><i class="fas fa-clock"></i> ${escapeHtml(med.frequency || '—')}</span>
+                            <span><i class="fas fa-syringe"></i> ${escapeHtml(med.route || '—')}</span>
+                        </div>
+                        ${med.clinicalContext ? `<div class="clinical-note"><i class="fas fa-notes-medical"></i> ${escapeHtml(med.clinicalContext.substring(0, 80))}</div>` : ''}
+                        <div class="med-detail"><span><i class="fas fa-user-md"></i> ${escapeHtml(med.doctorName)}</span><span><i class="fas fa-calendar-alt"></i> ${med.orderDate || ''}</span></div>`;
+            if (isGiven) {
+                html += `<div class="given-info"><i class="fas fa-user-check"></i> ${escapeHtml(med.givenBy)} · ${formatDate(med.givenAt)}${med.givenNotes ? ` · 📝 ${escapeHtml(med.givenNotes)}` : ''}</div>`;
+            }
+            html += `<div class="action-buttons">`;
+            if (!isGiven) {
+                html += `<button class="btn-success btn-small" onclick="window.markAsGiven('${med.id}')"><i class="fas fa-check"></i> Give</button>`;
+            } else {
+                html += `<button class="btn-warning btn-small" onclick="window.markAsNotGiven('${med.id}')"><i class="fas fa-undo"></i> Not Given</button>`;
+            }
+            html += `</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+    
+    function renderDesktopTable() {
+        const container = document.getElementById('desktopTableView');
+        const filtered = getFilteredMeds();
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-state">No medication orders</div>';
+            return;
+        }
+        let html = `<table class="med-table"><thead><tr>
+            <th>#</th><th>Medication</th><th>Dosage / Freq</th><th>Route</th><th>Prescriber</th><th>Status</th><th>Actions</th>
+        </tr></thead><tbody>`;
+        filtered.forEach((med, idx) => {
+            const isGiven = med.status === 'given';
+            html += `<tr class="${isGiven ? 'given-row' : ''}">
+                        <td style="text-align:center">${idx + 1}</td>
+                        <td><strong>${escapeHtml(med.medicationName)}</strong><br><small>${escapeHtml(med.fullText.substring(0, 60))}</small></td>
+                        <td>${escapeHtml(med.dosage)}<br><small>${escapeHtml(med.frequency)}</small></td>
+                        <td>${escapeHtml(med.route || '—')}</td>
+                        <td>${escapeHtml(med.doctorName)}<br><small>${med.orderDate || ''}</small></td>
+                        <td>${isGiven ? '<span class="status-badge status-given"><i class="fas fa-check-circle"></i> GIVEN</span>' : '<span class="status-badge status-pending"><i class="fas fa-hourglass-half"></i> NOT GIVEN</span>'}</td>
+                        <td>${!isGiven ? `<button class="btn-success btn-small" onclick="window.markAsGiven('${med.id}')">Give</button>` : `<button class="btn-warning btn-small" onclick="window.markAsNotGiven('${med.id}')">Undo</button>`}</td>
+                      </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+    }
+    
+    function renderSummary() {
+        const pending = medicationItems.filter(m => m.status === 'pending').length;
+        const given = medicationItems.filter(m => m.status === 'given').length;
+        document.getElementById('summaryBar').innerHTML = `
+            <span><i class="fas fa-hourglass-half"></i> Not Given: <strong>${pending}</strong></span>
+            <span><i class="fas fa-check-circle"></i> Given: <strong>${given}</strong></span>
+            <span><i class="fas fa-prescription"></i> Total: <strong>${medicationItems.length}</strong></span>
+        `;
+    }
+    
+    function renderAll() {
+        renderMobileCards();
+        renderDesktopTable();
+        renderSummary();
+    }
+    
+    function updateContext() {
+        const patient = getCurrentPatient();
+        const daily = getCurrentDaily();
+        document.getElementById('displayPatientName').innerText = patient?.name || "—";
+        document.getElementById('displayMRN').innerText = patient?.fileNo || "—";
+        document.getElementById('displayDayDate').innerText = daily?.date || "—";
+        document.getElementById('displayShift').innerText = patient?.shift === 'A' ? 'Morning' : (patient?.shift === 'B' ? 'Evening' : 'Night') || "—";
+        refreshMedications();
+    }
+    
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#134e6b;color:white;padding:10px 20px;border-radius:40px;z-index:1000;font-size:0.8rem;white-space:nowrap;';
+        t.innerHTML = '<i class="fas fa-pills"></i> ' + msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+    
+    function setFilter(filter) {
+        currentFilter = filter;
+        renderAll();
+        ['filterAllBtn', 'filterPendingBtn', 'filterGivenBtn'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) { 
+                btn.classList.add('btn-outline'); 
+                btn.style.background = ''; 
+                btn.style.color = '#1f6e8c'; 
+            }
+        });
+        const active = document.getElementById(filter === 'all' ? 'filterAllBtn' : (filter === 'pending' ? 'filterPendingBtn' : 'filterGivenBtn'));
+        if (active) { 
+            active.style.background = 'linear-gradient(135deg, #1f6e8c, #185f7a)'; 
+            active.classList.remove('btn-outline'); 
+            active.style.color = 'white'; 
+        }
+    }
+    
+    // Make functions global for onclick
+    window.markAsGiven = markAsGiven;
+    window.markAsNotGiven = markAsNotGiven;
+    
+    document.getElementById('filterAllBtn')?.addEventListener('click', () => setFilter('all'));
+    document.getElementById('filterPendingBtn')?.addEventListener('click', () => setFilter('pending'));
+    document.getElementById('filterGivenBtn')?.addEventListener('click', () => setFilter('given'));
+    document.getElementById('refreshBtn')?.addEventListener('click', () => { refreshMedications(); showToast("Refreshed"); });
+    
+    window.addEventListener('storage', (e) => { 
+        if (e.key === 'ICU_ORDERS' || e.key === 'ICU_PATIENTS' || e.key === 'ICU_PHARMACY_STATUSES') {
+            updateContext();
+        } 
+    });
+    window.addEventListener('DOMContentLoaded', ()=>window.ICUStorageReady.then(()=>updateContext()));
+</script>
+</body>
+</html>
